@@ -60,6 +60,7 @@ def _load_trade_files(files: list[Path]) -> pd.DataFrame:
         return pd.DataFrame()
     df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
     df = df.dropna(subset=["buyer", "seller"]).drop_duplicates(["tid"] if "tid" in df.columns else None)
+    df = df.drop(columns=[c for c in ("hash",) if c in df.columns])      # 66-character strings nothing reads: memory only
     return with_roles(df.sort_values("time_ms", kind="stable").reset_index(drop=True))
 
 

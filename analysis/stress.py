@@ -42,26 +42,33 @@ BLOCK_MS = 300_000
 
 
 def block_table(tm: pd.DataFrame, top: list[str], horizon_s: int = 10, block_ms: int = BLOCK_MS) -> pd.DataFrame:
-    """One row per block with at least one fill at the touch; see the module docstring for columns."""
+    """One row per block with at least one fill at the touch; see the module docstring for columns.
+    Vectorised: every column is one grouped aggregation, so the cost is linear in the number of
+    fills (the earlier version rescanned the whole table once per block)."""
     mk = f"markout_{horizon_s}_bps"
     imp = f"impact_{horizon_s}_bps"
-    t = tm.dropna(subset=[mk]).copy()
+    t = tm.dropna(subset=[mk])
     if t.empty:
         return pd.DataFrame()
-    t["block"] = (t.time_ms.to_numpy() // block_ms).astype(np.int64)
-    t["is_top"] = t.maker.isin(set(top))
-    at = t[t.at_touch.astype(bool)]
-    rows = []
-    for b, g in at.groupby("block", sort=True):
-        gt, gr = g[g.is_top], g[~g.is_top]
-        allb = t[t.block == b]
-        rows.append({"block": int(b), "n_touch": int(len(g)), "n_fills": int(len(allb)),
-                     "top_share": float(len(gt) / len(g)), "n_top_active": int(gt.maker.nunique()),
-                     "tox_rest": float(-gr[mk].mean()) if len(gr) else np.nan,
-                     "vol": float(allb[imp].abs().mean() / 2) if imp in allb else np.nan,
-                     "top_markout": float(gt[mk].mean()) if len(gt) else np.nan,
-                     "rest_markout": float(gr[mk].mean()) if len(gr) else np.nan})
-    bt = pd.DataFrame(rows)
+    block = (t.time_ms.to_numpy() // block_ms).astype(np.int64)
+    is_top = t.maker.isin(set(top)).to_numpy()
+    touch = t.at_touch.to_numpy().astype(bool)
+    m = t[mk].to_numpy(dtype=float)
+    d = pd.DataFrame({"block": block, "touch": touch, "top": is_top & touch, "rest": ~is_top & touch,
+                      "m_top": np.where(is_top & touch, m, np.nan), "m_rest": np.where(~is_top & touch, m, np.nan)})
+    if imp in t:
+        d["abs_imp"] = np.abs(t[imp].to_numpy(dtype=float))
+    g = d.groupby("block", sort=True)
+    bt = pd.DataFrame({"n_touch": g.touch.sum().astype(int), "n_fills": g.size().astype(int), "n_top": g.top.sum(),
+                       "top_markout": g.m_top.mean(), "rest_markout": g.m_rest.mean()})
+    bt["vol"] = g.abs_imp.mean() / 2 if imp in t else np.nan
+    n_active = pd.Series(t.maker.to_numpy()[is_top & touch]).groupby(block[is_top & touch]).nunique()
+    bt["n_top_active"] = n_active.reindex(bt.index, fill_value=0).astype(int)
+    bt = bt[bt.n_touch > 0].copy()
+    bt["top_share"] = bt.n_top / bt.n_touch
+    bt["tox_rest"] = -bt.rest_markout
+    bt = bt.reset_index()[["block", "n_touch", "n_fills", "top_share", "n_top_active", "tox_rest", "vol", "top_markout", "rest_markout"]]
+    bt["block"] = bt.block.astype(int)
     contiguous = bt.block.diff() == 1
     for c in ("tox_rest", "vol", "top_share"):
         bt[f"{c}_lag"] = np.where(contiguous, bt[c].shift(1), np.nan)

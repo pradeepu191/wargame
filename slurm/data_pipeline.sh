@@ -3,9 +3,11 @@
 #SBATCH --partition=xeon-p8
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4
-#SBATCH --time=03:00:00
+#SBATCH --cpus-per-task=32
+#SBATCH --time=06:00:00
 #SBATCH --output=slurm-%j.out
+# 32 cores are requested for their memory (4 GB per core): four coins in parallel hold about 25 GB each
+# on a month and a half of data.
 # The Hyperliquid data pipeline on the cluster: calibrate -> stress -> longwindow -> events, from
 # data/raw/live (pushed from the Mac; the cluster has no route to the VPS) with the marked-fill cache
 # under data/cache.  Outputs land in results/live_2026_10; commit them from the login node.

@@ -94,16 +94,24 @@ def wallet_features(trades: pd.DataFrame, horizons_s=(1, 10, 60), n_min: int = 5
 
 
 def pair_matrix(trades: pd.DataFrame, mm_wallets: set) -> tuple[pd.DataFrame, float]:
-    """Observed maker x taker trade counts among MM wallets, and observed/expected ratio."""
+    """Observed maker x taker trade counts among MM wallets, and observed/expected ratio.
+
+    The ratio is (trades between two different MM wallets) / (the number expected if makers and
+    takers were matched at random given each wallet's totals).  Both sums are computed in closed
+    form from per-wallet totals, so the cost is linear in the number of trades; the earlier version
+    looped over every ordered pair of MM wallets and built a dense makers x takers table, which was
+    quadratic in wallets and the memory bottleneck on a month of data.  The returned table is the
+    MM x MM block only (the cells the ratio uses)."""
     t = with_roles(trades)
-    mm = t[t.maker.isin(mm_wallets) | t.taker.isin(mm_wallets)]
-    obs = pd.crosstab(mm.maker, mm.taker)
-    maker_tot = t.groupby("maker").size()
-    taker_tot = t.groupby("taker").size()
+    mm = list(mm_wallets)
+    both = t[t.maker.isin(mm_wallets) & t.taker.isin(mm_wallets)]
+    obs = pd.crosstab(both.maker, both.taker)
+    o = int((both.maker.to_numpy() != both.taker.to_numpy()).sum())
+    maker_tot = t.groupby("maker").size().reindex(mm, fill_value=0).to_numpy(dtype=float)
+    taker_tot = t.groupby("taker").size().reindex(mm, fill_value=0).to_numpy(dtype=float)
     total = len(t)
-    pairs = [(i, j) for i in mm_wallets for j in mm_wallets if i != j]
-    o = sum(obs.loc[i, j] if (i in obs.index and j in obs.columns) else 0 for i, j in pairs)
-    e = sum(maker_tot.get(i, 0) * taker_tot.get(j, 0) / total for i, j in pairs)
+    # sum over i != j of maker_tot[i] * taker_tot[j] = (sum_i m_i)(sum_j t_j) - sum_i m_i t_i
+    e = (maker_tot.sum() * taker_tot.sum() - float(maker_tot @ taker_tot)) / total if total else 0.0
     return obs, (o / e if e > 0 else float("nan"))
 
 
