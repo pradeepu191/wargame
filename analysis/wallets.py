@@ -70,9 +70,10 @@ def wallet_features(trades: pd.DataFrame, horizons_s=(1, 10, 60), n_min: int = 5
         t[f"markout_{d}"] = -s * (m_fut - t.px) / t.px * 1e4       # bps, negative = maker lost
         t[f"realized_spread_{d}"] = 2 * s * (t.px - m_fut) / t.px * 1e4
     rows = []
+    taker_counts = t.taker.value_counts()        # once; scanning the taker column per maker was quadratic
     for w, g in t.groupby("maker"):
         n_maker = len(g)
-        n_taker = int((t.taker == w).sum())
+        n_taker = int(taker_counts.get(w, 0))
         n = n_maker + n_taker
         if n < n_min:
             continue
