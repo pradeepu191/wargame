@@ -8,8 +8,8 @@
 #SBATCH --output=slurm-%j.out
 # 32 cores are requested for their memory (4 GB per core): four coins in parallel hold about 25 GB each
 # on a month and a half of data.
-# The fixed-set identity analysis (maker set and taker labels fixed before Nov 3, scored after), from the
-# Usage: sbatch slurm/data_pipeline.sh
+# The fixed-set identity analysis (maker set and taker labels fixed before Nov 3, scored after), read from the marked-fill cache.
+# Usage: sbatch slurm/fixedset.sh
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/..}"
 # the module function is not inherited when the job is submitted from a non-interactive ssh command
 if ! command -v module >/dev/null 2>&1; then
