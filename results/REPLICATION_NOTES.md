@@ -1999,3 +1999,61 @@ uniform mixture of every best response so far, one per episode.)
 * **The public attacker equals the oracle in every round** (1.13 to 1.14): the learned,
   realistic entrant is the one in the loop.
 * The held-out undercut rule earns less after re-learning (0.32 to 0.50 against 0.53).
+
+## Data through Dec 1, and the identity result restated out of sample (Dec 2)
+
+The recording now runs Oct 6 to Dec 1: 948 hours, 41.0M prints (BTC 15.2M, ETH 6.7M, HYPE 15.2M,
+SOL 3.8M).  `slurm/data_pipeline.sh` reran every table in `results/live_2026_10/`.
+
+**What changed.**  The Workshop 1 and Nov 2 numbers (top-10 makers take 1.9–3.6× fewer fills from
+previously toxic wallets, 39 of 40 coin-days, 93 of 96 coin-hours) chose "the top ten" by volume
+over the whole recording, which included the scored days.  As the recording grows that set
+changes, and so does the gap on the same days.  On the full window the same scripts give ratios
+of 2.3 / 1.2 / 3.4 / 1.4 (BTC / ETH / SOL / HYPE), 122 of 147 coin-days (BTC 39/39, ETH 25/39,
+HYPE 30/39, SOL 28/30) and 86 of 96 coin-hours.
+
+**What we report now** (`analysis/fixedset.py`, `fixedset_*.csv`, `fig_fixedset`).  The ten
+largest MM wallets and the taker terciles are fixed on data before Nov 3 and scored on Nov 3 to
+Dec 1.
+
+| | BTC | ETH | SOL | HYPE |
+|---|---|---|---|---|
+| top-10 share of benign / toxic takers' touch fills | 0.118 / 0.079 | 0.166 / 0.122 | 0.344 / 0.169 | 0.237 / 0.193 |
+| ratio; gap ± SE | 1.50; 0.040 ± 0.001 | 1.36; 0.044 ± 0.002 | 2.03; 0.174 ± 0.005 | 1.23; 0.044 ± 0.002 |
+| gap by week (Nov 3, 10, 17, 24; Dec 1 alone) | .04 .04 .03 .04; .04 | .07 .05 .03 .03; −.00 | .17 .19 .15 .10; .08 | .11 .04 −.00 .03; .07 |
+| markout at the touch, top-10 / rest (bps) | +0.02 / −0.55 | +0.03 / −0.73 | +0.18 / −1.16 | −0.35 / −0.93 |
+| makers with ≥ 200 typed fills each side | 354 | 281 | 159 | 383 |
+| Spearman, earlier markout vs later toxic exposure | −0.71 | −0.63 | −0.60 | −0.50 |
+| Spearman, earlier vs later markout | +0.76 | +0.67 | +0.66 | +0.45 |
+| toxic exposure, best / worst third by earlier markout | 0.70 / 0.92 | 0.76 / 0.94 | 0.77 / 0.94 | 0.76 / 0.96 |
+| top-10 wallets shared with the full-window set | 4 | 5 | 7 | 4 |
+
+The gap exceeds two SEs in 15 of 16 complete coin-weeks (18 of 20 counting Dec 1).  Label
+durability is unchanged (benign minus toxic realized markout 1.5–1.6 bps for k = 1..10 days).
+
+**What the drafts no longer say.**
+* "The makers who earn": the fixed top-10 roughly break even and lose on HYPE.  They beat the
+  rest by 0.6–1.3 bps.
+* "Avoid": fills show who traded with whom, not who cancelled.  A faster maker is picked off
+  less and looks the same.  Needs the order-level archive.
+* The quiet-fill test (gap on fills with no mid move in the next second) is not claimed.  It has
+  not been run on the fixed set, and with the full-window set it fails on ETH (benign 0.135,
+  toxic 0.147).
+* "One tick always" is now claimed for BTC and ETH only.  SOL's and HYPE's 90th-percentile
+  spread is about 1 bp against a 0.14–0.15 bp median on the full window.  Not yet checked
+  whether that is a tick-size change with the price level or a wider book.
+
+**Stress episode (Oct 29).**  `events.csv` was recomputed with the Dec 1 top-10, and the wallet
+that absorbed the ETH flow is not in that set (fringe share near zero), so the new table does not
+show the episode.  The Nov 2 table is kept as `events_set_nov2.csv`; its maker set is the ten
+largest as of Nov 2, which is close to the fixed pre-Nov-3 set.  `events_fig.py` reads it and
+`fig_event_hack` is unchanged.  The drafts now say "among the ten largest as of November 2".
+To do on the cluster: give `events.py` the fixed set explicitly.
+
+**Figures.**  New `fig_fixedset` (replaces `fig_identity_selection` in the arXiv draft).
+`fig_longwindow` regenerated on the full window.  `results/fig_touch` and
+`results/fig_identity_selection` are the Workshop 1 figures and are left on Nov 2 data; their
+titles are hard-coded, so do not regenerate them from the Dec 1 tables without editing
+`report_figs.py`.
+
+Simulator results are unaffected.

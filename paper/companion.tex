@@ -24,7 +24,7 @@
 \title{\textbf{A From-Scratch Guide to\\ ``Rent or Toxicity? Exploiting and Defending Learning Market Makers on Hyperliquid''}\\[4pt]
 \large Companion to the 6.S974 Wargame Deliverables 1--3}
 \author{Prepared for the project team}
-\date{September 2026; extended November 2026}
+\date{September 2026; extended December 2026}
 
 \begin{document}
 \maketitle
@@ -829,25 +829,32 @@ identity-based toxicity forecast, and only where the toxic spells bite. The stro
 (exact best response, public-information attacker) are coded into this comparison; their full run is
 step 5 of \texttt{slurm/workshop2.sh}. The figure is \texttt{results/fig\_frontier.png}.
 
-\subsection{What the data said, four weeks later}
+\subsection{What the data said, eight weeks later}
 \begin{enumerate}
-\item \textbf{One tick, always.} The quoted spread on BTC, ETH and SOL is one tick essentially all the
-time, and a fill at the best price loses $0.2$--$0.4$ basis points to the mid within ten seconds.
-\item \textbf{Some makers still earn.} The ten most active maker wallets earn $0.3$--$1.0$ basis points
-per fill more than everyone else at the same price, and largely the same wallets lead day after day.
-\item \textbf{They do it by who is on the other side.} We sorted taker wallets into thirds by the losses
-they caused on earlier days (benign, middle, toxic), and then looked at later fills. The top makers take
-$1.9$--$3.6$ times fewer fills from toxic wallets than from benign ones. The gap shows up on 39 of 40
-coin-days and in 93 of 96 coin-hours, also on fills after which the price did not move within a
-second (which speed alone cannot explain), and a wallet's label stays useful for at least ten days.
+\item \textbf{One tick, almost always.} The quoted spread on BTC and ETH is one tick essentially all the
+time (on SOL and HYPE the typical spread is one tick but it is wider a tenth of the time), and a fill at
+the best price loses $0.2$--$0.5$ basis points to the mid within ten seconds.
+\item \textbf{Some makers lose much less.} The ten largest maker wallets earn $0.3$--$1.1$ basis points
+per fill more than everyone else at the same price. They roughly break even while the others lose, and
+makers' rankings carry over from one day to the next.
+\item \textbf{The makers who do better have different counterparties.} We sorted taker wallets into thirds
+by the losses they caused before November 3 (benign, middle, toxic), picked the ten largest makers on the
+same earlier data, and then looked only at fills from November 3 to December 1. Those makers take
+$1.2$--$2.0$ times fewer fills from toxic wallets than from benign ones, on all four coins. The gap
+shrinks over the four weeks on ETH and SOL. Across all makers with enough fills (159 to 383 per coin),
+the better a maker's earlier results, the less toxic flow it takes later (rank correlation $-0.5$ to
+$-0.7$). A wallet's label stays useful for at least ten days. An earlier cut of the data gave
+$1.9$--$3.6$ times; it picked the ten makers on a window that included the days being scored, which
+flatters the number, so we now report the stricter one.
 \item \textbf{In stress, someone else pays.} During the selling of October 29 the gap disappeared for five
-hours on the asset being sold, because one wallet that ignored identities absorbed the flow: the
+hours on the asset being sold, because one wallet that ignored identities, among the ten largest at the
+time, absorbed the flow: the
 queue model's fringe, on the real book.
 \end{enumerate}
 \begin{warning}
-\textbf{These are patterns, not proof of cause.} The top makers might also be reacting to a faster price
-feed from another exchange. The test on fills after which the price did not move is evidence against
-that, but not a proof. The December order-level archive (every order and cancellation, to the
+\textbf{These are patterns, not proof of cause.} Taking less toxic flow is not the same as choosing to
+avoid it: a maker that is simply faster is picked off less, and that leaves the same pattern in the
+fills. The top makers might also be reacting to a faster price feed from another exchange. The December order-level archive (every order and cancellation, to the
 millisecond) is how we plan to test it properly.
 \end{warning}
 

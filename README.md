@@ -37,7 +37,14 @@ Hyperliquid data (the open L4 archive and our own live recorder).
 * Who earns it: the top-10 market-maker wallets break even or profit at 10 s while everyone
   else loses; at the same price (fills at the touch) they earn 0.4–1.1 bps per fill more, and
   the ranking persists across two recording nights eight days apart (Spearman 0.43–0.75).
-  Makers who select earn the spread; identity-blind resting liquidity is the counterparty.
+  (These are the Workshop 1 numbers, on data through Oct 12.)
+* On the full recording (Oct 6 to Dec 1, 948 hours, 41.0M prints), with the ten largest makers
+  and the taker labels fixed before Nov 3 and scored after: those makers take 1.2–2.0× fewer
+  fills from previously toxic wallets on all four coins, and across 159–383 makers per coin a
+  maker's earlier markout has rank correlation −0.5 to −0.7 with the toxic flow it takes later
+  (`analysis/fixedset.py`). The earlier in-sample figure (1.9–3.6×) chose the ten makers on a
+  window that included the scored days. Makers with better markouts take less toxic flow; the
+  fills alone do not show that they choose to.
 
 Paper: `paper/deliverable1.tex` (as submitted, Oct 6), `paper/deliverable1_revised.tex`
 (revised, no page limit, Oct 12). From-scratch explainer: `paper/companion.tex`.

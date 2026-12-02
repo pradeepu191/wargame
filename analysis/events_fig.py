@@ -24,9 +24,11 @@ def main():
     ap.add_argument("--coins", default="ETH,BTC")
     ap.add_argument("--window", default="-8,12")
     ap.add_argument("--out", default="fig_event_hack")
+    # the hack figure uses the ten largest makers as of Nov 2 (see REPLICATION_NOTES, Dec 2)
+    ap.add_argument("--events", default="events_set_nov2.csv")
     args = ap.parse_args()
     res = Path(args.results)
-    e = pd.read_csv(res / "events.csv")
+    e = pd.read_csv(res / args.events if (res / args.events).exists() else res / "events.csv")
     e = e[e.event.str.startswith(args.event)]
     lo, hi = (int(x) for x in args.window.split(","))
     coins = args.coins.split(",")

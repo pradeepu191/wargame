@@ -57,7 +57,7 @@
 \subtitle{The entrant's problem as a Markov decision problem\\ {\small\textcolor{white!70!navy}{Rent or toxicity: strategic exploitability of learning market makers with public wallet information}}}
 \author{Deepu Pradeep \quad Miguel Betran Menz}
 \institute{6.S974 Games, Learning, and Security, Workshop 2 (draft)\\ Example 4: an algorithmic market with adaptive agents}
-\date{November 2026}
+\date{December 2026}
 
 \begin{document}
 {\setbeamercolor{background canvas}{bg=navy}\setbeamercolor{normal text}{fg=white}\setbeamercolor{title}{fg=white}\setbeamercolor{subtitle}{fg=white!85!navy}\setbeamercolor{author}{fg=white}\setbeamercolor{institute}{fg=white!80!navy}\setbeamercolor{date}{fg=white!80!navy}\usebeamercolor[fg]{normal text}
@@ -233,19 +233,22 @@ Quote at random for a \textbf{probing budget}, record the answers, plan on the e
 \end{frame}
 
 \begin{frame}{Identity as part of the state}
-\partlabel{Data, Oct 6 -- Nov 2; RQ1}
+\partlabel{Data, Oct 6 -- Dec 1; RQ1}
 \small
-With public wallets, a maker's state can include each wallet's record, its fills and toxic fills: the lecture's belief $(n,h)$ for that wallet. On Hyperliquid, the makers who earn act on it.
+With public wallets, a maker's state can include each wallet's record, its fills and toxic fills: the lecture's belief $(n,h)$ for that wallet. On Hyperliquid, the makers with better markouts take less of the toxic wallets' flow.
 \vspace{6pt}
 \begin{columns}[T]
-\begin{column}{0.32\textwidth}\stat{orange}{1.9--3.6$\times$}{fewer fills from previously toxic wallets for the top-10 makers}\end{column}
-\begin{column}{0.32\textwidth}\stat{blue}{39 of 40}{coin-days on which the gap holds (four weeks)}\end{column}
+\begin{column}{0.32\textwidth}\stat{orange}{1.2--2.0$\times$}{fewer fills from previously toxic wallets for the ten largest makers, on all four coins}\end{column}
+\begin{column}{0.32\textwidth}\stat{blue}{$-0.5$ to $-0.7$}{rank correlation across 159--383 makers per coin: earlier markout against toxic flow taken later}\end{column}
 \begin{column}{0.32\textwidth}\stat{aqua}{10 days}{for which a wallet's label stays useful}\end{column}
 \end{columns}
-\vspace{6pt}
+\vspace{4pt}
+{\footnotesize Makers and labels fixed before Nov 3, scored Nov 3 -- Dec 1. The gap shrinks week by week on ETH and SOL.}
+
+\vspace{4pt}
 \textbf{Open questions from the lecture.} Avoiding a wallet stops the feedback on it: is avoidance a trap (slide 37)? More information can lower the gains from trade in a game (slides 41--42): who bears it when wallets are public?
-\takeaway{Public identity changes what the makers' state contains. Whether avoidance traps them is the next question.}
-\note{Figure for questions: fig\_longwindow. Oct 29 stress episode: one identity-blind wallet absorbed the toxic flow.}
+\takeaway{Public identity changes what the makers' state contains. Whether they choose their counterparties, and whether that traps them, is next.}
+\note{Figure for questions: fig\_fixedset. The Oct 6 -- Nov 2 cut gave 1.9--3.6x; it chose the top ten on a window that included the scored days, and the out-of-sample number is smaller. The ten largest roughly break even (they lose on HYPE) and beat everyone else by 0.6--1.3 bps. Taking less toxic flow is not proof of choosing: toxic takers picking off slow makers looks the same. Oct 29 stress episode: one identity-blind wallet, in the top ten as of Nov 2, absorbed the toxic flow.}
 \end{frame}
 
 \begin{frame}{The ordinary trader: who pays?}

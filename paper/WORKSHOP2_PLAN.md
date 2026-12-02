@@ -127,7 +127,7 @@ claim an equilibrium"), and new planning words are in `paper/glossary.tex` §G.
 | 3 Scripted grids on the cluster | **Not submitted** (no cluster login on the laptop). The queue identity and fee grids were already in the repo at 5 seeds. | `sbatch slurm/workshop2.sh` |
 | 4 Double oracle to convergence | **Done at laptop size** (12 two-maker cartels, two modes, six rounds; no convergence to a defence) | `experiments/psro.py`, `fig_psro` |
 | 5 Queue-mode attacks | **Preliminary** (3 seeds): steering is a null; the request allowance removes the selection rent | `experiments/queue_attacks.py`, `fig_queue_steer`, `fig_queue_budget` |
-| 6 Data: full recording, December archive | Full-recording analysis was already in the repo (Nov 2). **December archive not started**: raw data is not on the laptop. | `slurm/data_pipeline.sh` |
+| 6 Data: full recording, December archive | Full recording through Dec 1 analysed (Dec 2); identity result restated out of sample with a fixed maker set (`analysis/fixedset.py`). **December archive not started**: raw data is not on the laptop. | `slurm/data_pipeline.sh` |
 | 7 One frontier figure | **Draft** from existing results; strong attackers (exact best response, public attacker) coded into `experiments/defences.py`. The laptop run died; it is step 5 of the cluster script | `analysis/frontier_fig.py`, `fig_frontier` |
 | 8 Workshop 2 report and talk | **Drafts**, final laptop numbers, rewritten in the frame of Lecture 15 (section 00) | `paper/deliverable3.tex`, `paper/slides_workshop2.tex` |
 | 9 Reproducibility pass, arXiv draft | **Draft** (20 pages, with the ordinary trader and an ethics paragraph); `make figures` added. Licence, citation file and Zenodo archive need the authors' decision. | `paper/arxiv_draft.tex` |
