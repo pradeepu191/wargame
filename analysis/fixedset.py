@@ -14,7 +14,9 @@ Outputs (results/<dir>/):
   fixedset_week.csv    per coin and week after the cutoff, and overall: the gap (share of benign
                        takers' touch fills minus share of toxic takers' touch fills) with
                        5-minute-cluster SEs, for the fixed set and for the full-window set the
-                       other scripts use; top and rest markouts at the touch
+                       other scripts use; top and rest markouts at the touch.  Sets ending in
+                       "_quiet" (overall only, week -1) repeat the gap on quiet fills: the mid has
+                       not moved one second later, so a faster price feed cannot explain them
   fixedset_makers.csv  per maker with >= --n-min typed touch fills after the cutoff: its markout
                        before and after, and its toxic exposure after (the share of its typed
                        fills that came from toxic takers)
@@ -71,6 +73,15 @@ def fixed_set_table(tm: pd.DataFrame, cutoff_ms: int, top_full: list[str], top_k
             for r in _gap_rows(b, mk, by):
                 key = r.pop(by)
                 week_rows.append({"set": name, "week": int(key) if by == "week" else -1, **r})
+    # quiet fills: the mid has not moved one second later, so the fill was not a pick-off by a faster
+    # trader; a gap here cannot come from speed alone (stress.py runs the same test on the full-window set)
+    if "impact_1_bps" in known.columns:
+        quiet = known[known.impact_1_bps.abs() < 1e-9]
+        for name, top in (("fixed_before_cutoff", top_fixed), ("full_window", top_full)):
+            b = quiet.assign(is_top=quiet.maker.isin(set(top)).astype(float))
+            for r in _gap_rows(b, mk, "all"):
+                r.pop("all")
+                week_rows.append({"set": f"{name}_quiet", "week": -1, **r})
     # ---- per maker: markout before, markout and toxic exposure after
     pre_m = pre.groupby("maker")[mk].agg(pre_markout_bps="mean", pre_n="size")
     kt = known[known.type != 1]
@@ -112,14 +123,15 @@ def coin_job(c, args):
     if not weeks:
         print(f"{c}: not enough data on both sides of the cutoff"); return None
     w = pd.DataFrame(weeks)
-    for name in ("fixed_before_cutoff", "full_window"):
+    for name in ("fixed_before_cutoff", "full_window", "fixed_before_cutoff_quiet", "full_window_quiet"):
         a = w[(w["set"] == name) & (w.week == -1)]
         wk = w[(w["set"] == name) & (w.week >= 0)].sort_values("week")
         if len(a):
             a = a.iloc[0]
             print(f"{c} | top-10 {name}: after the cutoff, share of benign / toxic takers' fills {a.benign_top_share:.3f} / {a.toxic_top_share:.3f} "
                   f"(ratio {a.gap_ratio:.2f}, gap {a.gap:+.3f} ± {a.gap_se:.3f}); markout top / rest {a.top_markout_bps:+.2f} / {a.rest_markout_bps:+.2f} bps; "
-                  f"gap by week: " + ", ".join(f"{g:+.2f}" for g in wk.gap), flush=True)
+                  + ("gap by week: " + ", ".join(f"{g:+.2f}" for g in wk.gap) if len(wk) else f"quiet fills only, n = {int(a.n_touch)}"),
+                  flush=True)
     if "rho_pre_markout_vs_post_exposure" in s:
         print(f"{c} | across {s['n_makers']} makers (top-10 overlap fixed/full {s['overlap_fixed_full']}): markout before vs toxic exposure after, "
               f"Spearman {s['rho_pre_markout_vs_post_exposure']:+.2f} (p={s['p_exposure']:.3g}); before vs after markout {s['rho_pre_markout_vs_post_markout']:+.2f}; "
