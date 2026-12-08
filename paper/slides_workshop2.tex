@@ -214,7 +214,7 @@ Every answer of the cartel appears on the public book next to the quotes it answ
 \partlabel{Data: makers and labels fixed before Nov 3, scored Nov 3 -- Dec 1}
 \centering\includegraphics[width=0.95\textwidth]{fig_fixedset.pdf}
 \ground{Adverse selection (Glosten--Milgrom); a wallet's record as a belief state}{A7: fills, not cancels; wallet types from earlier markouts}{41M prints; gap $>2$ SE in 15 of 16 coin-weeks; rank correlation $-0.50$ to $-0.71$ across 159--383 makers; labels useful for 10 days}
-\note{The earlier 1.9--3.6x chose the top ten on a window that included the scored days. Taking less toxic flow is not proof of choosing: a faster maker is picked off less and looks the same. That needs the order-level archive.}
+\note{The earlier 1.9--3.6x chose the top ten on a window that included the scored days. Taking less toxic flow is not proof of choosing: a faster maker is picked off less and looks the same. Speed test: on fills with no price move in the next second the gap is $+0.005\pm0.003$ on BTC (not significant, 1.04x), $+0.014\pm0.004$ on ETH (1.09x), $+0.027\pm0.005$ on HYPE (1.13x), $+0.114\pm0.009$ on SOL (1.44x). So speed can account for nearly all of the BTC gap and about two thirds of the ETH gap, and for about a third on SOL and HYPE. The rest needs the order-level archive.}
 \end{frame}
 
 \begin{frame}{5. The least-informed trader pays; updating protects savings}
@@ -235,7 +235,7 @@ Every answer of the cartel appears on the public book next to the quotes it answ
 \item \textbf{Not} that real makers are tabular learners, or that Hyperliquid has a cartel (A1).
 \item \textbf{Not} an equilibrium of the learning game: result 3 is the simplest version of the game (two-maker cartels, one re-learning schedule).
 \item \textbf{Not} that makers choose their counterparties: fills show who traded, not who cancelled (A7). A faster maker is picked off less and looks the same.
-\item \textbf{Not} causal on the data: a faster price feed from another venue is not excluded.
+\item \textbf{Not} causal on the data: on fills with no price move in the next second the gap is 1.0--1.4$\times$ (gone on BTC, significant on ETH, SOL, HYPE). Speed explains most of it on BTC and ETH.
 \item \textbf{Not} investment advice: result 5 is a stylised model.
 \item \textbf{Preliminary, not claimed:} the queue game, the request allowance, the defence frontier (backup).
 \end{itemize}

@@ -2115,3 +2115,30 @@ worst defence against the rules.
 Figures regenerated: `fig_relearn_attack`, `fig_psro`, `fig_queue_steer`, `fig_queue_budget`,
 `fig_frontier`.  Slides, report and arXiv draft updated; the [preliminary] marks on these
 passages are removed.
+
+## Quiet-fill test on the fixed set (job 6412985, Dec 8)
+
+Miguel added the test to `analysis/fixedset.py`: the same fixed maker set and taker labels,
+scored only on fills after which the mid did not move within one second (`impact_1_bps == 0`).
+A maker with a faster price feed has no advantage on those fills.
+
+| fixed set, Nov 3 to Dec 1 | BTC | ETH | SOL | HYPE |
+|---|---|---|---|---|
+| all touch fills: benign / toxic share, gap | 0.118 / 0.079, +0.040 ± 0.001 | 0.166 / 0.122, +0.044 ± 0.002 | 0.344 / 0.169, +0.174 ± 0.005 | 0.237 / 0.193, +0.044 ± 0.002 |
+| quiet fills: benign / toxic share, gap | 0.139 / 0.134, +0.005 ± 0.003 | 0.170 / 0.156, +0.014 ± 0.004 | 0.371 / 0.257, +0.114 ± 0.009 | 0.237 / 0.211, +0.027 ± 0.005 |
+| quiet ratio | 1.04 | 1.09 | 1.44 | 1.13 |
+| share of the gap left on quiet fills | 13% | 32% | 66% | 61% |
+| quiet fills scored | 1.78M | 0.85M | 0.34M | 0.85M |
+| markout on quiet fills, top / rest (bps) | +0.05 / +0.00 | +0.21 / +0.12 | +0.13 / −0.16 | +0.01 / −0.14 |
+
+Reading.  On BTC the gap on quiet fills is 1.7 standard errors from zero: speed (not being
+picked off before a price move) can account for essentially all of it.  On ETH two thirds of
+the gap is on fills followed by a move.  On SOL and HYPE most of the gap survives, so speed at
+the one-second scale does not explain it.  With the full-window set the quiet gap is +0.011
+(BTC), −0.011 (ETH), +0.121 (SOL), +0.017 (HYPE).
+
+Limits of the test.  It conditions on what happened after the fill, so the toxic wallets' quiet
+fills are the ones on which they were not informed at that horizon.  A signal slower than one
+second is not excluded.  Cancellations (the order-level archive) remain the direct test.
+
+The drafts now say: speed explains most of the gap on BTC and ETH, and not on SOL and HYPE.
