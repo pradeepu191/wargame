@@ -2057,3 +2057,25 @@ titles are hard-coded, so do not regenerate them from the Dec 1 tables without e
 `report_figs.py`.
 
 Simulator results are unaffected.
+
+
+# Toward a theory: what an attacker needs, and how the cartels answer a trigger (Dec 8; `experiments/theory_check.py`, `theory_check.csv`; 30 two-maker cartels, exact model)
+
+| | ᾱ = 0.1 | 0.3 | 0.5 | range |
+|---|---|---|---|---|
+| states an attacker can reach from the start (of 13,824) | 13,325 | 12,214 | 11,268 | 10,344 – 13,824 |
+| distinct states on the exact best response's path | 10.4 | 9.7 | 6.7 | 2 – 19 |
+| incumbent table cells that path relies on (of 1,152) | 17.9 | 15.2 | 10.8 | 4 – 28 |
+| cartel alone, rent index | 0.86 | 0.86 | 0.82 | 0.62 – 0.98 |
+| one-tick undercut every period: cartel rent / entrant | 0.16 / 0.53 | 0.28 / 0.48 | 0.12 / 0.46 | |
+| every 3 periods, otherwise out | 0.63 / 0.14 | 0.64 / 0.21 | 0.62 / 0.23 | |
+| every 10 periods | 0.74 / 0.05 | 0.82 / 0.04 | 0.74 / 0.08 | |
+| every 30 periods | 0.82 / 0.02 | 0.85 / 0.01 | 0.78 / 0.03 | |
+
+* The attacker controls the best-rival coordinate of every incumbent's state, so almost the whole
+  state space is reachable, but the optimal attack needs only 1–2% of the incumbents' table: this is
+  why 1000 probing periods identify it.
+* The cartels are forgiving: an occasional undercut (public information only) costs them little and
+  they recover within a few periods. Their rent is not defended by punishment, which is why the best
+  attack steers them into wide off-path reactions rather than triggering a price war.  Written up as
+  Part XV of `paper/companion_results.tex` (the soft / harsh / forgiving dichotomy).
