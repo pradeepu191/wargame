@@ -53,18 +53,217 @@
 \newcommand{\partlabel}[1]{\vspace{-10pt}\par\noindent\hfill{\scriptsize\textcolor{muted}{\textsc{#1}}}\par\vspace{-4pt}}
 \newcommand{\subline}[1]{\par\vspace{3pt}{\small #1}\par}
 
-\title{\huge Can an attacker plan against learning market makers?}
-\subtitle{The entrant's problem as a Markov decision problem\\ {\small\textcolor{white!70!navy}{Rent or toxicity: strategic exploitability of learning market makers with public wallet information}}}
+\usepackage{array}
+\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}
+% grounding footer on every result slide: what the course gives us, what we assume, what the evidence is
+\newcommand{\ground}[3]{\par\vfill\begin{tcolorbox}[enhanced,colback=paleblue,colframe=paleblue,boxrule=0pt,arc=1.5pt,left=5pt,right=5pt,top=3pt,bottom=3pt]\scriptsize
+\begin{tabular}{@{}R{0.305\linewidth}@{\hspace{0.02\linewidth}}R{0.305\linewidth}@{\hspace{0.02\linewidth}}R{0.31\linewidth}@{}}
+\textbf{\textcolor{navy}{Grounded in}} & \textbf{\textcolor{navy}{Assumes}} & \textbf{\textcolor{navy}{Evidence}}\\[1pt]
+#1 & #2 & #3
+\end{tabular}\end{tcolorbox}}
+\newcommand{\st}[1]{\textcolor{muted}{\scriptsize #1}}
+\title{\huge What an attacker can take from learning market makers, and who pays}
+\subtitle{Key results, how the course grounds them, and what they assume\\ {\small\textcolor{white!70!navy}{Rent or toxicity: strategic exploitability of learning market makers with public wallet information}}}
 \author{Deepu Pradeep \quad Miguel Betran Menz}
-\institute{6.S974 Games, Learning, and Security, Workshop 2 (draft)\\ Example 4: an algorithmic market with adaptive agents}
+\institute{6.S974 Games, Learning, and Security, Workshop 2\\ Example 4: an algorithmic market with adaptive agents}
 \date{December 2026}
 
 \begin{document}
 {\setbeamercolor{background canvas}{bg=navy}\setbeamercolor{normal text}{fg=white}\setbeamercolor{title}{fg=white}\setbeamercolor{subtitle}{fg=white!85!navy}\setbeamercolor{author}{fg=white}\setbeamercolor{institute}{fg=white!80!navy}\setbeamercolor{date}{fg=white!80!navy}\usebeamercolor[fg]{normal text}
 \maketitle}
 
-\begin{frame}{The words we use today}
-\partlabel{Recap from Workshop 1}
+\begin{frame}{Five results}
+\partlabel{The messages of this talk}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}R{0.03\textwidth}R{0.55\textwidth}R{0.2\textwidth}R{0.16\textwidth}@{}}
+\toprule
+& \textbf{Message} & \textbf{Key number} & \textbf{Status} \\
+\midrule
+1 & Against a learned cartel the attacker's problem is planning; planning takes the whole rent, the one-tick undercut rule half of it. & 1.15 vs 0.50 rent units & final \\
+2 & The cartel's reaction can be read off the public book. & 1000 probing periods & final \\
+3 & A cartel that keeps learning cuts the attacker's take but does not get its rent back. & 0.45--0.64; cartel at Nash & laptop size \\
+4 & Public identity pays through spells of informed trading plus delayed outcomes; on Hyperliquid makers take less flow from previously toxic wallets. & 1.2--2.0$\times$ out of sample & final (simulator); out of sample (data) \\
+5 & The least-informed trader pays for both the cartel and its attacker; updating on one's own record protects savings. & ruin 74\% vs 0.3--3.8\% & stylised \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+{\footnotesize Rent units: profit divided by (monopoly $-$ Nash) profit; 1 is the whole rent. Each result slide ends with what it is grounded in, what it assumes and the evidence.}
+\note{Say the five messages first. Everything after this is the grounding of one of them.}
+\end{frame}
+
+\begin{frame}{How the course grounds each result}
+\partlabel{Course concept $\to$ what it is in our model $\to$ result}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}R{0.36\textwidth}R{0.5\textwidth}R{0.08\textwidth}@{}}
+\toprule
+\textbf{Course concept} & \textbf{In our model} & \textbf{Result} \\
+\midrule
+Security game: defender, attacker, nature, designer & learning makers, the entrant, the takers, the exchange & all \\
+Nash and monopoly benchmarks (Bertrand on a grid) & $h^C$, $h^M$ in closed form; the rent index & all \\
+Model-free learning (Q-learning) & how the cartel learns to quote wide & 1--3 \\
+Planning with a model: MDP, Bellman equation, myopic vs optimal (Lecture 15) & the entrant against a frozen cartel; backward induction & 1, 2 \\
+Best response, exploitability, PSRO / double oracle & loss to the attacker; alternating re-learning and re-solving & 1, 3 \\
+Belief state, Bayesian updating (SAL1, Lecture 15) & regime filter; a wallet's record as $(n,h)$ & 4, 5 \\
+Adverse selection (Glosten--Milgrom) & informed takers; markouts on the real book & 4 \\
+Bandits, quitting line, the trap (Rothschild) & the savings bettor & 5 \\
+\bottomrule
+\end{tabular}
+\note{The grounding the feedback asked for, in one table. Each result slide repeats its row in the footer.}
+\end{frame}
+
+\begin{frame}{What the results assume}
+\partlabel{Each result slide lists the assumptions it uses}
+\small
+\begin{tabular}{@{}R{0.06\textwidth}R{0.66\textwidth}R{0.2\textwidth}@{}}
+\toprule
+& \textbf{Assumption} & \textbf{Used by} \\
+\midrule
+A1 & Makers are tabular Q-learners; state = own last quote and best rival quote; frozen when evaluated & 1, 2, 5 \\
+A2 & Takers trade one unit, are informed or not, and are not strategic & 1--5 (simulator) \\
+A3 & The value is redrawn each period: no inventory risk, no price discovery & 1--3, 5 \\
+A4 & The attacker's fills do not change the taker flow & 1, 2 \\
+A5 & Informed trading comes in spells (two regimes); outcomes are public after a fixed lag & 4 \\
+A6 & One exchange; 24-tick price grid; all quotes public & 1--3 \\
+A7 & Data: we see fills with both wallets, not orders or cancels; wallet types from earlier markouts & 4 \\
+A8 & Ordinary trader: one bet a day on a one-period move, sees at once whether she was right & 5 \\
+\bottomrule
+\end{tabular}
+\note{Every number in the talk holds under these. A1 is the one a reviewer will push on; the next step tests it.}
+\end{frame}
+
+\begin{frame}{1. Planning takes the whole rent; the one-tick rule takes half}
+\partlabel{30 two-maker cartels; simulator}
+\small
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}\centering
+\begin{tabular}{lc}
+\toprule
+attacker & rent units / period \\
+\midrule
+one-tick undercut (no model) & 0.50 \\
+myopic (knows the cartel, today only) & 0.94 \\
+plans ahead, $\delta=0.5$ & 1.15 \\
+optimal over the episode & 1.15 \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.47\textwidth}
+\textbf{Why.} The optimal attacker gives up a little today (1.20 instead of 1.21) so that the cartel stays wide tomorrow; the myopic one pushes it down to 7--9 ticks.\\[4pt]
+Exact best response takes the whole rent in \textbf{60 of 60} cartels.
+\end{column}
+\end{columns}
+\ground{MDP, Bellman equation, myopic vs optimal (Lecture 15); best response and exploitability}{A1 frozen tabular cartel, A2 takers, A3, A4, A6}{30 cartels: model and simulator agree within 0.03; 60 cartels (two and three makers) for the exact best response}
+\note{The frozen cartel is part of P, like the missiles in the lecture's example. Worked four-period table in backup.}
+\end{frame}
+
+\begin{frame}{Live: the model, period by period}
+\partlabel{Demonstration}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}\small
+\texttt{demo/index.html} replays recorded runs of the real simulator: quotes against the Nash and monopoly quotes, each taker's order, running profit. Playback rate 1--200 periods per second; two runs side by side.
+\end{column}
+\begin{column}{0.45\textwidth}\small
+\textbf{Show}
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item Myopic and optimal entrant side by side (result 1)
+\item The public attacker: probing, then planning (result 2)
+\item Betting savings: never updates beside the myopic Bayesian (result 5)
+\end{enumerate}
+\end{column}
+\end{columns}
+\takeaway{The replay holds no model logic: a test pins it to the experiment code.}
+\note{Backup if there is no browser: the GIFs in results/demo.}
+\end{frame}
+
+\begin{frame}{2. The cartel's reaction can be read off the public book}
+\partlabel{Final: 60 cartels, two and three makers}
+\begin{columns}[T]
+\begin{column}{0.57\textwidth}\centering\includegraphics[width=\textwidth]{fig_public_attacker.pdf}\end{column}
+\begin{column}{0.41\textwidth}\small
+Every answer of the cartel appears on the public book next to the quotes it answered. Quote at random, record, plan on the estimate.\\[4pt]
+\stat{orange}{1000 periods}{of probing match the attacker that reads the cartel's tables}
+\end{column}
+\end{columns}
+\ground{Model-based learning; exploration and its cost (Lecture 15)}{A1 deterministic reaction, A6 public quotes}{after 200 periods 1.06--1.15, after 1000 equal to the exact best response (1.08--1.21); best budget 2--10 episodes}
+\note{Feedback is selective: only visited states are learned. Random probing visits enough of them here.}
+\end{frame}
+
+\begin{frame}{3. A learning cartel cuts the attacker's take but does not recover its rent}
+\partlabel{Laptop size: 15 and 12 two-maker cartels}
+\centering\includegraphics[width=0.9\textwidth]{fig_relearn_attack.pdf}
+\ground{A cartel that responds to the policy is a player, not part of $P$ (Lecture 15); PSRO / double oracle}{A1 with learning switched back on for 3000 episodes; A2, A3}{attacker 0.45--0.64 while the cartel learns (1.13 frozen); cartel $-0.09$ to $-0.01$ above Nash; six alternating rounds: loss = rent + 0.16 every round}
+\note{We do not claim an equilibrium of the game. Full-size run is scripted for the cluster.}
+\end{frame}
+
+\begin{frame}{4a. Identity pays through spells and delayed outcomes, not repeat wallets}
+\partlabel{Simulator, final}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}\centering\includegraphics[width=\textwidth]{fig_lag.pdf}\end{column}
+\begin{column}{0.46\textwidth}\small
+\textbf{Repeat wallets:} worth $+0.15$ to $+0.30$ if a wallet trades again with probability 0.9--0.99; on Hyperliquid it does 2--5\% of the time, where it is worth zero.\\[4pt]
+\textbf{Spells + delay:} a known wallet's trade reveals a toxic spell before the price does. Worth $+0.03$ to $+0.06$ with no delay, up to $+0.16$ when the delay matches the spell length.
+\end{column}
+\end{columns}
+\ground{Information sets; belief state and Bayesian filtering (SAL1, Lecture 15)}{A5 two regimes and a fixed outcome lag; A1, A2}{paired by seed, ten cartels per cell; $+0.16\pm0.07$ at $\bar\alpha=0.5$; persistence measured on the data}
+\note{The anonymous entrant's profit decays with the lag; the identity entrant's does not.}
+\end{frame}
+
+\begin{frame}{4b. On Hyperliquid, makers take 1.2--2.0$\times$ less flow from previously toxic wallets}
+\partlabel{Data: makers and labels fixed before Nov 3, scored Nov 3 -- Dec 1}
+\centering\includegraphics[width=0.95\textwidth]{fig_fixedset.pdf}
+\ground{Adverse selection (Glosten--Milgrom); a wallet's record as a belief state}{A7: fills, not cancels; wallet types from earlier markouts}{41M prints; gap $>2$ SE in 15 of 16 coin-weeks; rank correlation $-0.50$ to $-0.71$ across 159--383 makers; labels useful for 10 days}
+\note{The earlier 1.9--3.6x chose the top ten on a window that included the scored days. Taking less toxic flow is not proof of choosing: a faster maker is picked off less and looks the same. That needs the order-level archive.}
+\end{frame}
+
+\begin{frame}{5. The least-informed trader pays; updating protects savings}
+\partlabel{Stylised model, same simulator; not investment advice}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}\stat{orange}{36--39\%}{of the Nash quote's gains left to a customer under the best attack: no more than under the cartel (35--47\%)}\end{column}
+\begin{column}{0.32\textwidth}\stat{blue}{74\% vs 0.3--3.8\%}{chance a no-edge bettor loses her savings in a year: never updating vs a Bayesian quitting rule}\end{column}
+\begin{column}{0.32\textwidth}\stat{aqua}{77\%}{of years in which the myopic rule abandons a real edge: the trap}\end{column}
+\end{columns}
+\ground{Belief MDP, quitting line, the trap (SAL1, Lecture 15; Rothschild 1974); taker surplus in Glosten--Milgrom}{A8 one bet a day; A1--A3 for the customer's quotes}{exact propagation of beliefs and 20{,}000 simulated years per rule; 30 cartels for the customer}
+\note{The attacker that is best for itself holds the cartel wide and sits just inside: the customer pays for both. The myopic entrant leaves her 50--60\%.}
+\end{frame}
+
+\begin{frame}{What we do not claim}
+\partlabel{Limits of each result}
+\small
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item \textbf{Not} that real makers are tabular learners, or that Hyperliquid has a cartel (A1).
+\item \textbf{Not} an equilibrium of the learning game: result 3 is the simplest version, at laptop size.
+\item \textbf{Not} that makers choose their counterparties: fills show who traded, not who cancelled (A7). A faster maker is picked off less and looks the same.
+\item \textbf{Not} causal on the data: a faster price feed from another venue is not excluded.
+\item \textbf{Not} investment advice: result 5 is a stylised model.
+\item \textbf{Preliminary, not claimed:} the queue game, the request allowance, the defence frontier (backup).
+\end{itemize}
+\note{Say this slide in full: it is what the grounding does not cover.}
+\end{frame}
+
+\begin{frame}{Next: strengthen the grounding}
+\partlabel{What each step tests}
+\small
+\begin{tabular}{@{}R{0.5\textwidth}R{0.44\textwidth}@{}}
+\toprule
+\textbf{Step} & \textbf{Grounds} \\
+\midrule
+Results 1--3 at full size (all cartels, 10 seeds) & results 1--3 beyond laptop size \\
+Public attacker against noisy, larger and neural cartels & result 2 beyond A1 \\
+Order-level archive: cancellations around toxic wallets & result 4b: choosing vs being picked off (A7) \\
+Quiet-fill test on the fixed maker set & result 4b against the faster-feed explanation \\
+\bottomrule
+\end{tabular}
+\vspace{8pt}
+
+\centering\texttt{github.com/pradeepu191/wargame}
+\note{Preprint in mid-December.}
+\end{frame}
+
+%------------------------------------------------------------------ backup
+\begin{frame}{Backup: the words}
+\partlabel{Definitions}
 \small
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
@@ -82,54 +281,22 @@
 \end{itemize}
 \end{column}
 \end{columns}
-\takeaway{Workshop 1: the rent exists, and an entrant that knows how the cartel reacts takes all of it.}
-\note{One slide to recall the vocabulary. The planning words come from Lecture 15 and are defined as we go.}
 \end{frame}
 
-\begin{frame}{The entrant's quote changes the cartel it faces tomorrow}
-\partlabel{The frame of Lecture 15}
-\centering
-\begin{tikzpicture}[node distance=5.2cm, >={Stealth[length=2.2mm]}]
-\node[draw=navy,fill=paleblue,rounded corners=4pt,minimum width=3.2cm,minimum height=1.6cm,align=center] (E) {\textbf{Entrant}\\[2pt]\small chooses its quote};
-\node[draw=aqua,fill=aqua!10,rounded corners=4pt,minimum width=4.2cm,minimum height=1.6cm,align=center,right=of E] (M) {\textbf{Market with a frozen cartel}\\[2pt]\small the cartel answers the last quotes\\ \small with its learned reaction};
-\draw[->,navy,thick] ([yshift=4mm]E.east) -- node[above]{\small quote $a$} ([yshift=4mm]M.west);
-\draw[->,aqua!80!black,thick] ([yshift=-4mm]M.west) -- node[below]{\small profit, and the cartel's new quotes} ([yshift=-4mm]E.east);
-\end{tikzpicture}
-\vspace{6pt}
-\begin{itemize}\small\setlength{\itemsep}{3pt}
-\item Should the entrant always take the quote that earns most today?
-\item What does it need to know, and can it learn that from public information?
-\item What changes when the cartel keeps learning?
-\item And for the least-informed participant: what is optimal, and who pays?
-\end{itemize}
-\takeaway{Three questions about the attacker, one per part of the lecture, and one about the ordinary trader.}
-\note{Same picture as slide 2 of Lecture 15, with the ship replaced by the entrant and the insurance quote by the cartel's quote.}
-\end{frame}
-
-\begin{frame}{Against a frozen cartel, the entrant faces an MDP}
-\partlabel{Lecture 15: finite MDP; the opponent as part of P}
+\begin{frame}{Backup: the entrant's MDP}
+\partlabel{Lecture 15: finite MDP; the opponent as part of $P$}
 \small
-\begin{columns}[T]
-\begin{column}{0.56\textwidth}
 \begin{itemize}\setlength{\itemsep}{4pt}
-\item \textbf{State} $x$: last period's quotes $(h_1,h_2,h_e)$, $24^3$ states.
+\item \textbf{State} $x$: last period's quotes $(h_1,h_2,h_e)$, $24^3$ states. Valid because each learner chooses from its own last quote and the best rival quote.
 \item \textbf{Action} $a$: the entrant's half-spread, $1,\dots,24$.
 \item \textbf{Transitions} $P$: the cartel answers $x$ with its reaction $g(x)$; next state $(g(x),a)$. Deterministic.
-\item \textbf{Reward} $r(x,a)$: expected profit this period, closed form.
-\item \textbf{Turn limit}: 100 periods per episode.
+\item \textbf{Reward} $r(x,a)$: expected profit this period, closed form. \textbf{Turn limit}: 100 periods.
 \end{itemize}
-\end{column}
-\begin{column}{0.44\textwidth}
-\textbf{Why this state is valid.} Each learner chooses from its own last quote and the best rival quote. Last period's quotes predict the cartel's answer and the profit.\\[6pt]
-\textbf{Why the cartel is part of $P$.} Frozen, it does not respond to the entrant's \emph{policy}, only to its last quote, like the missiles of the lecture's example.
-\end{column}
-\end{columns}
-\takeaway{The exact best response of Workshop 1 is backward induction on this MDP: value iteration with k = periods left.}
-\note{Lecture 15 slides 7, 9, 12. The state must make the rest of the history irrelevant; here it does, because the learners' own state is the last quotes.}
+\takeaway{The exact best response is backward induction on this MDP: value iteration with k = periods left.}
 \end{frame}
 
-\begin{frame}{A quote that earns more today gives a policy that earns less}
-\partlabel{Lecture 15 slide 15, on one of our cartels}
+\begin{frame}{Backup: myopic vs optimal on one cartel}
+\partlabel{Lecture 15 slide 15, on our cartel}
 \small
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}\centering
@@ -160,167 +327,44 @@ period & cartel & entrant & profit \\
 \end{column}
 \end{columns}
 \vspace{6pt}
-Quotes in ticks; profit in rent units. In period 1 the optimal entrant gives up $0.01$ today, and the cartel stays wide.
-\takeaway{The myopic entrant pushes the cartel down to 7--9 ticks. The optimal one keeps it wide and stays just inside it.}
-\note{Cartel cfl\_exp2 alpha 0.1 seed 0, from python experiments/planning\_view.py. Read it like the value-iteration table of the lecture.}
+{\footnotesize Quotes in ticks; profit in rent units. Model columns by toxicity: undercut 0.53/0.48/0.46, myopic 0.91/0.94/0.95, optimal 1.21/1.08/1.17.}
 \end{frame}
 
-\begin{frame}{How much is looking ahead worth?}
-\partlabel{30 two-maker cartels, ten per toxicity level}
-\centering\small
-\begin{tabular}{lcccc}
-\toprule
-policy & $\bar\alpha=0.1$ & $0.3$ & $0.5$ & simulator \\
-\midrule
-one-tick undercut (no model) & 0.53 & 0.48 & 0.46 & 0.50 \\
-myopic (knows $P$, $\delta=0$) & 0.91 & 0.94 & 0.95 & 0.94 \\
-$\delta=0.5$ & 1.20 & 1.08 & 1.16 & 1.15 \\
-$\delta=0.9$ & 1.21 & 1.08 & 1.17 & 1.15 \\
-optimal (100-period total) & 1.21 & 1.08 & 1.17 & 1.15 \\
-\bottomrule
-\end{tabular}\\[4pt]
-\raggedright\footnotesize Entrant's profit per period, rent units. Columns 2--4: on the model from the starting state. Simulator: the same policies in the real simulator, toxicity levels pooled.
-\takeaway{Knowing the cartel doubles the take. Looking ahead adds the rest, and a discount of 0.5 is already enough.}
-\note{Lecture 15 slides 34--36: patience moves the decision. Here most of the gain comes with the first step of looking ahead.}
-\end{frame}
-
-\begin{frame}{Live: the model, period by period}
-\partlabel{Demonstration}
-\begin{columns}[T]
-\begin{column}{0.55\textwidth}\small
-\texttt{demo/index.html} replays recorded runs of the real simulator.
-\begin{itemize}\setlength{\itemsep}{3pt}
-\item makers' quotes against the Nash and monopoly quotes
-\item each taker's order, coloured after the fact
-\item running profit per maker
-\end{itemize}
-Controls: play, step, seek, \textbf{playback rate} 1--200 periods per second, two runs side by side.
-\end{column}
-\begin{column}{0.45\textwidth}\small
-\textbf{Show, in this order}
-\begin{enumerate}\setlength{\itemsep}{3pt}
-\item The cartel alone (5 periods/s)
-\item Myopic and optimal entrant side by side (step through 10 periods)
-\item The public attacker: probing, then planning
-\item Betting savings: never updates beside the myopic Bayesian; then a real edge, myopic beside patient (the trap)
-\end{enumerate}
-\end{column}
-\end{columns}
-\takeaway{The replay holds no model logic: a test pins it to the experiment code.}
-\note{Switch to the browser. Backup if there is no browser: the GIFs in results/demo.}
-\end{frame}
-
-\begin{frame}{Without the model: build it from the public book}
-\partlabel{Model-based with a learned model; 60 cartels}
-\vspace{6pt}
-\begin{columns}[T]
-\begin{column}{0.58\textwidth}\centering\includegraphics[width=\textwidth]{fig_public_attacker.pdf}\end{column}
-\begin{column}{0.42\textwidth}\small
-Every value of $P$ is on the public book: the cartel's answer appears next to the quotes it answered.\\[4pt]
-Quote at random for a \textbf{probing budget}, record the answers, plan on the estimate.\\[4pt]
-\stat{orange}{1000 periods}{of probing match planning with the true $P$}
-\end{column}
-\end{columns}
-\takeaway{Probing costs profit, so the best budget is two to ten episodes. Feedback is selective: only visited states are learned.}
-\note{Lecture 15: model-based planning. Next lecture is model-free; the cartel's own learners are model-free Q-learners.}
-\end{frame}
-
-\begin{frame}{When the cartel keeps learning, it is a player}
-\partlabel{The game; 15 two-maker cartels, laptop size}
-\centering\includegraphics[width=0.9\textwidth]{fig_relearn_attack.pdf}
-\takeaway{Learning lowers what the attacker can take (about 0.5 instead of 1.1), but the cartel earns about the Nash profit while it learns. We have run only the simplest version of the game.}
-\note{A cartel that responds to the entrant's policy cannot be folded into P (Lecture 15 slide 9). Alternating the two sides for six rounds gave the same picture.}
-\end{frame}
-
-\begin{frame}{Identity as part of the state}
-\partlabel{Data, Oct 6 -- Dec 1; RQ1}
-\small
-With public wallets, a maker's state can include each wallet's record, its fills and toxic fills: the lecture's belief $(n,h)$ for that wallet. On Hyperliquid, the makers with better markouts take less of the toxic wallets' flow.
-\vspace{6pt}
-\begin{columns}[T]
-\begin{column}{0.32\textwidth}\stat{orange}{1.2--2.0$\times$}{fewer fills from previously toxic wallets for the ten largest makers, on all four coins}\end{column}
-\begin{column}{0.32\textwidth}\stat{blue}{$-0.5$ to $-0.7$}{rank correlation across 159--383 makers per coin: earlier markout against toxic flow taken later}\end{column}
-\begin{column}{0.32\textwidth}\stat{aqua}{10 days}{for which a wallet's label stays useful}\end{column}
-\end{columns}
-\vspace{4pt}
-{\footnotesize Makers and labels fixed before Nov 3, scored Nov 3 -- Dec 1. The gap shrinks week by week on ETH and SOL.}
-
-\vspace{4pt}
-\textbf{Open questions from the lecture.} Avoiding a wallet stops the feedback on it: is avoidance a trap (slide 37)? More information can lower the gains from trade in a game (slides 41--42): who bears it when wallets are public?
-\takeaway{Public identity changes what the makers' state contains. Whether they choose their counterparties, and whether that traps them, is next.}
-\note{Figure for questions: fig\_fixedset. The Oct 6 -- Nov 2 cut gave 1.9--3.6x; it chose the top ten on a window that included the scored days, and the out-of-sample number is smaller. The ten largest roughly break even (they lose on HYPE) and beat everyone else by 0.6--1.3 bps. Taking less toxic flow is not proof of choosing: toxic takers picking off slow makers looks the same. Oct 29 stress episode: one identity-blind wallet, in the top ten as of Nov 2, absorbed the toxic flow.}
-\end{frame}
-
-\begin{frame}{The ordinary trader: who pays?}
-\partlabel{The least-informed participant, same model}
-\vspace{4pt}
-\begin{columns}[T]
-\begin{column}{0.58\textwidth}\centering\includegraphics[width=\textwidth]{fig_retail_customer.pdf}\end{column}
-\begin{column}{0.42\textwidth}\small
-A customer who \textbf{has to trade} (moving savings in or out) is the model's uninformed taker. Her gains from trade fall as the quote widens.\\[5pt]
-\stat{orange}{36--39\%}{of the Nash quote's gains left by the attack that is best for the attacker: no more than the cartel alone (35--47\%)}
-\end{column}
-\end{columns}
-\takeaway{The attacker keeps the cartel wide and sits just inside it. The customer pays for both.}
-\note{The myopic entrant, which pushes the cartel down, leaves her 50--60\%. 30 two-maker cartels, model paths.}
-\end{frame}
-
-\begin{frame}{Betting your savings without information: the ship again}
+\begin{frame}{Backup: the savings bettor}
 \partlabel{Lecture 15 part 2, with the trader as the ship}
 \small
 \begin{columns}[T]
-\begin{column}{0.48\textwidth}
+\begin{column}{0.46\textwidth}
 \begin{itemize}\setlength{\itemsep}{4pt}
-\item A bet that is right with probability $p$ earns $(2p-1)\mu - x$: $\mu$ the mean price move, $x$ the half-spread.
-\item Break-even: $p^* = \tfrac12 + x/(2\mu)$. One-tick book: $0.55$. Cartel's quotes: above 1.
-\item She does not know $p$. Belief $(n,k)$: trades made, right calls. Trade = the strait (teaches), stop = the Cape (teaches nothing).
+\item A bet right with probability $p$ earns $(2p-1)\mu - x$. Break-even $p^* = \tfrac12 + x/(2\mu)$: 0.55 on a one-tick book, above 1 at the cartel's quotes.
+\item Belief $(n,k)$: bets made, right calls. Bet = the strait (teaches), stop = the cape (teaches nothing).
 \end{itemize}
 \end{column}
-\begin{column}{0.52\textwidth}\centering
-\footnotesize
+\begin{column}{0.52\textwidth}\centering\footnotesize
 \begin{tabular}{lccc}
 \toprule
 one year, optimistic prior & \multicolumn{2}{c}{no edge} & real edge \\
-policy & profit & ruin & still trading \\
+rule & profit & ruin & still betting \\
 \midrule
 never updates & $-25.0$ & 74\% & 100\% \\
 myopic Bayesian & $-1.2$ & 0.3\% & 23\% \\
 patient, $\delta=0.9$ & $-2.9$ & 1.0\% & 47\% \\
 patient, $\delta=0.99$ & $-5.6$ & 3.8\% & 71\% \\
 \bottomrule
-\end{tabular}\\[3pt]
-\raggedright profit in average price moves; savings 20 moves; real edge $p=0.6$.
+\end{tabular}
 \end{column}
 \end{columns}
-\takeaway{Without an edge, patience costs: information is only worth buying if an edge is plausible. With one, the myopic rule quits it 77\% of the time: the trap.}
-\note{Stylised model, not investment advice. Rothschild (1974), as in the lecture.}
-\end{frame}
-
-\begin{frame}{Summary}
-\partlabel{And what comes next}
-\vspace{4pt}
-\begin{columns}[T]
-\begin{column}{0.25\textwidth}\rqbox{orange}{1~~Planning attacks}{The entrant solves an MDP. Looking ahead adds 0.13--0.30.}\end{column}
-\begin{column}{0.25\textwidth}\rqbox{blue}{2~~The model is public}{The cartel's reaction is on the public book.}\end{column}
-\begin{column}{0.25\textwidth}\rqbox{aqua}{3~~Learners are players}{A game. Learning did not bring the rent back.}\end{column}
-\begin{column}{0.25\textwidth}\rqbox{navy}{4~~The customer pays}{The best attack leaves her no better off. Updating protects savings.}\end{column}
-\end{columns}
-\vspace{8pt}
-\small\textbf{Next:} full-size runs; the trap question on order-level data; preprint in mid-December.\\[3pt]
-\centering\texttt{github.com/pradeepu191/wargame}
-\note{Close.}
 \end{frame}
 
 \begin{frame}{Backup: also explored, not claimed here}
 \partlabel{Preliminary; in the repository}
 \small
 \begin{itemize}\setlength{\itemsep}{5pt}
-\item \textbf{One-tick books (queue game).} When the spread cannot move, makers only choose to keep an order standing or not. Steering the incumbents gained nothing (3 seeds).
+\item \textbf{One-tick books (queue game).} Makers only choose to keep an order standing or not. Steering the incumbents gained nothing (3 seeds).
 \item \textbf{Request allowance.} A cap on order placements removed the identity selector's edge (3 seeds).
-\item \textbf{Defences on one frontier.} Maker and exchange rules against the strongest attackers; run in progress.
+\item \textbf{Defences on one frontier.} Maker and exchange rules against the strongest attackers; full run on the cluster.
 \end{itemize}
 \vspace{4pt}
-Details: \texttt{results/REPLICATION\_NOTES.md}, sections dated Nov 15--16.
-\note{Only if asked.}
+Details: \texttt{results/REPLICATION\_NOTES.md}.
 \end{frame}
 \end{document}
