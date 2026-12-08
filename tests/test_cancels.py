@@ -89,6 +89,14 @@ def test_triggers_collapse_fills_by_taker_order():
     assert t.loc[1, "p_star"] == 99.0 and t.loc[1, "type"] == 0
 
 
+def test_event_spacing_is_measured_before_sampling():
+    f = pd.DataFrame({"time_ns": np.array([10, 12, 13, 80, 81]) * NS, "px": 100.0, "sz": 1.0, "taker_buys": True, "maker": 1,
+                      "taker": [7, 8, 7, 8, 9], "maker_oid": [1, 2, 3, 4, 5], "taker_oid": [50, 51, 52, 53, 54]})
+    t = triggers_of(f, pd.Series({7: 2, 8: 0, 9: 2}))
+    assert np.isinf(t.since_same_s.iloc[0]) and t.since_same_s.iloc[2] == 3 and t.since_same_s.iloc[3] == 68
+    assert np.isinf(t.since_toxic_s.iloc[0]) and t.since_toxic_s.iloc[1] == 2 and t.since_toxic_s.iloc[3] == 67 and t.since_toxic_s.iloc[4] == 68
+
+
 def test_identity_driven_cancellation_is_recovered_and_absent_before_the_trade():
     o, f, top, types = synthetic_day()
     ev = day_events(o, f, top, types, DAY0)
@@ -102,6 +110,9 @@ def test_identity_driven_cancellation_is_recovered_and_absent_before_the_trade()
     assert other.post_top_tox == 0 and abs(other.post_did) < 1e-12
     late = s[(s.events == "all") & (s.side == "hit") & (s.window_s == 5.0)].iloc[0]
     assert late.post_top_tox > 0.99 and late.post_top_ben > 0.99          # everything is cancelled within 5 s
+    iso = s[(s.events == "isolated") & (s.side == "hit") & (s.window_s == 0.1)]
+    assert len(iso) == 0 or iso.n_events.iloc[0] < 1500                   # a taker every 2 s: few events are isolated
+    assert abs(r.atrisk_top_tox - 3) < 1e-9 and abs(r.atrisk_rest_ben - 7) < 1e-9
 
 
 def test_no_identity_reaction_gives_no_difference():

@@ -23,8 +23,11 @@ What is reported, for top and rest makers and each window:
             reaction to something else (a price signal), not to the wallet.
   the test  (post - pre) on the hit side, toxic minus benign, top minus rest.
 
-Three sets of events: all; `small` (one price level, notional at or below the median: the same
-footprint on the tape whoever sent it); `quiet` (no trade at a worse price in the next second).
+Sets of events: all; `small` (one price level, notional at or below the median: the same
+footprint on the tape whoever sent it); `quiet` (no trade at a worse price in the next second);
+`isolated` (the wallet has not traded for 60 s and no toxic wallet for 5 s, so nothing about a
+toxic wallet is public in the window before the trade); `repeat` (the wallet traded in the last
+5 s, so its identity was already public: the spell case).
 
 Timestamps are block times (blocks are roughly 0.1 s apart), so the shortest window is about
 one block.  Orders opened before the day being scored started are not seen (each day is read
@@ -222,14 +225,21 @@ def triggers_of(fills: pd.DataFrame, types: pd.Series) -> pd.DataFrame:
     """One row per aggressive order by a typed benign (0) or toxic (2) taker."""
     f = fills[fills.taker.map(types).isin([0, 2]).to_numpy()]
     if f.empty:
-        return pd.DataFrame(columns=["taker_oid", "t0", "buy", "p_star", "notional", "n_px", "taker", "type"])
+        return pd.DataFrame(columns=["taker_oid", "t0", "buy", "p_star", "notional", "n_px", "taker", "type", "since_same_s", "since_toxic_s"])
     f = f.assign(ntl=f.px * f.sz)
     g = f.groupby("taker_oid", sort=False)
     t = pd.DataFrame({"t0": g.time_ns.min(), "buy": g.taker_buys.first(), "px_max": g.px.max(), "px_min": g.px.min(),
                       "notional": g.ntl.sum(), "n_px": g.px.nunique(), "taker": g.taker.first()}).reset_index()
     t["p_star"] = np.where(t.buy, t.px_max, t.px_min)
     t["type"] = t.taker.map(types).astype(int)
-    return t.drop(columns=["px_max", "px_min"]).sort_values("t0", kind="stable").reset_index(drop=True)
+    t = t.drop(columns=["px_max", "px_min"]).sort_values("t0", kind="stable").reset_index(drop=True)
+    # how long since this wallet last traded, and since any toxic wallet did (strictly earlier block)
+    prev = t.groupby("taker").t0.shift()
+    t["since_same_s"] = ((t.t0 - prev) / NS).fillna(np.inf)
+    tox_t = np.unique(t.t0.to_numpy()[(t.type == 2).to_numpy()])
+    i = np.searchsorted(tox_t, t.t0.to_numpy(), "left") - 1
+    t["since_toxic_s"] = np.where(i >= 0, (t.t0.to_numpy() - tox_t[np.maximum(i, 0)]) / NS, np.inf)
+    return t
 
 
 def day_events(orders: pd.DataFrame, fills: pd.DataFrame, top: set, types: pd.Series, day0: int,
@@ -264,7 +274,7 @@ def day_events(orders: pd.DataFrame, fills: pd.DataFrame, top: set, types: pd.Se
         tt, pp = (tb, pb) if buy else (ts, ps)
         i0, i1 = np.searchsorted(tt, t0, "right"), np.searchsorted(tt, t0 + NS, "right")
         quiet[k] = i1 == i0 or (pp[i0:i1].max() <= p if buy else pp[i0:i1].min() >= p)
-    out = trig[["t0", "type", "buy", "notional", "n_px"]].copy()
+    out = trig[["t0", "type", "buy", "notional", "n_px", "since_same_s", "since_toxic_s"]].copy()
     out["quiet"] = quiet
     cols = {}
     for ph, phase in enumerate(("post", "pre")):
@@ -299,6 +309,12 @@ def summarise(ev: pd.DataFrame, deltas_s=DELTAS_S, n_boot: int = 200, seed: int 
     rng = np.random.default_rng(seed)
     med = ev.notional.median() if len(ev) else 0.0
     variants = {"all": np.ones(len(ev), bool), "small": ((ev.n_px == 1) & (ev.notional <= med)).to_numpy(), "quiet": ev.quiet.to_numpy()}
+    if "since_same_s" in ev.columns:
+        # the wallet has not traded for a minute and no toxic wallet for 5 s: nothing about a toxic wallet is on
+        # the tape in the window before the trade, so `pre` is a clean placebo and `post` is the first reaction
+        variants["isolated"] = ((ev.since_same_s >= 60) & (ev.since_toxic_s >= 5)).to_numpy()
+        # the wallet traded in the last 5 s: its identity was already public before this trade
+        variants["repeat"] = (ev.since_same_s < 5).to_numpy()
     num = [c for c in ev.columns if c[-2:] in ("_n", "_c", "_f")]
     rows = []
     for vname, mask in variants.items():
@@ -320,6 +336,10 @@ def summarise(ev: pd.DataFrame, deltas_s=DELTAS_S, n_boot: int = 200, seed: int 
                 bs = [{ph: _rates(D, f"{ph}_{side}_{dlabel(d)}") for ph in ("post", "pre")} for D in draws]
                 row = {"events": vname, "side": side, "window_s": d, "n_events": int(len(e)),
                        "n_toxic": int((e.type == 2).sum()), "n_benign": int((e.type == 0).sum())}
+                for grp in ("top", "rest"):                            # resting orders near the price per event
+                    for ty, name in ((2, "tox"), (0, "ben")):
+                        nt = max(int((e.type == ty).sum()), 1)
+                        row[f"atrisk_{grp}_{name}"] = S.at[ty, f"post_{side}_{dlabel(d)}_{grp}_n"] / nt if ty in S.index else np.nan
                 for ph in ("post", "pre"):
                     for k, v in est[ph].items():
                         row[f"{ph}_{k}"] = v
@@ -333,16 +353,19 @@ def summarise(ev: pd.DataFrame, deltas_s=DELTAS_S, n_boot: int = 200, seed: int 
 
 
 def print_summary(coin: str, s: pd.DataFrame) -> None:
-    for vname in ("all", "small", "quiet"):
+    for vname in ("all", "small", "quiet", "isolated", "repeat"):
         v = s[(s.events == vname) & (s.side == "hit")]
         if v.empty:
             continue
-        print(f"{coin} | {vname} events ({int(v.n_toxic.iloc[0]):,} toxic, {int(v.n_benign.iloc[0]):,} benign), hit side: "
-              "share of at-risk orders cancelled within the window", flush=True)
+        a = v.iloc[0]
+        print(f"{coin} | {vname} events ({int(a.n_toxic):,} toxic, {int(a.n_benign):,} benign), hit side. Orders at risk per event, "
+              f"top: toxic {a.atrisk_top_tox:.2f} benign {a.atrisk_top_ben:.2f}; rest: toxic {a.atrisk_rest_tox:.2f} benign {a.atrisk_rest_ben:.2f}", flush=True)
         for r in v.itertuples():
-            print(f"    {r.window_s:>5.2f} s  top: toxic {r.post_top_tox:.3f} benign {r.post_top_ben:.3f} | rest: toxic {r.post_rest_tox:.3f} "
-                  f"benign {r.post_rest_ben:.3f} | toxic-benign, top-rest: after {r.post_did:+.3f} ± {r.post_did_se:.3f}, "
-                  f"before {r.pre_did:+.3f} ± {r.pre_did_se:.3f}, after-before {r.net_did:+.3f} ± {r.net_did_se:.3f}", flush=True)
+            print(f"    {r.window_s:>5.2f} s after  top: tox {r.post_top_tox:.3f} ben {r.post_top_ben:.3f} ({r.post_d_top:+.3f} ± {r.post_d_top_se:.3f}) | "
+                  f"rest: tox {r.post_rest_tox:.3f} ben {r.post_rest_ben:.3f} ({r.post_d_rest:+.3f} ± {r.post_d_rest_se:.3f})", flush=True)
+            print(f"           before top: tox {r.pre_top_tox:.3f} ben {r.pre_top_ben:.3f} ({r.pre_d_top:+.3f} ± {r.pre_d_top_se:.3f}) | "
+                  f"rest: tox {r.pre_rest_tox:.3f} ben {r.pre_rest_ben:.3f} ({r.pre_d_rest:+.3f} ± {r.pre_d_rest_se:.3f}) | "
+                  f"top-rest: after {r.post_did:+.3f} ± {r.post_did_se:.3f}, before {r.pre_did:+.3f} ± {r.pre_did_se:.3f}", flush=True)
 
 
 # --------------------------------------------------------------------------------------------
@@ -422,6 +445,7 @@ def main():
         if not evs:
             print(f"{c}: no events"); continue
         ev = pd.concat(evs, ignore_index=True)
+        ev.insert(0, "date", pd.to_datetime(ev.t0).dt.strftime("%Y%m%d"))
         ev.to_parquet(cache / f"cancel_events_{c}.parquet", index=False)
         s = summarise(ev)
         s.insert(0, "coin", c)
