@@ -2057,3 +2057,61 @@ titles are hard-coded, so do not regenerate them from the Dec 1 tables without e
 `report_figs.py`.
 
 Simulator results are unaffected.
+
+## Workshop 2 grids at full size (`slurm/workshop2.sh`, job 6404026, Dec 6; 1 h 48 min on 48 cores)
+
+All five steps completed.  The laptop-size conclusions hold; the numbers moved by 0.01 to 0.03.
+
+**1. Public attacker against a re-learning cartel** (30 two-maker cartels, ten per ᾱ; was 15).
+Entrant's profit, rent units, by block of 500 episodes, then frozen:
+
+| attacker | 500 | 1000 | 1500 | 2000 | 2500 | 3000 | frozen after |
+|---|---|---|---|---|---|---|---|
+| oracle | 0.46 | 0.50 | 0.56 | 0.61 | 0.64 | 0.65 | 1.11 |
+| public, keeps everything | 0.39 | 0.44 | 0.51 | 0.56 | 0.59 | 0.61 | 1.11 |
+| public, window 2000 | 0.39 | 0.43 | 0.48 | 0.53 | 0.56 | 0.58 | 1.04 |
+| public, window 20000 | 0.39 | 0.41 | 0.46 | 0.49 | 0.52 | 0.55 | 1.07 |
+| stale best response | 0.38 | 0.38 | 0.42 | 0.45 | 0.47 | 0.50 | 0.49 |
+
+Cartel relative to Nash while re-learning: −0.10 to −0.05 (oracle), −0.08 to −0.03 (public),
+−0.15 frozen; +0.05 to +0.13 against the stale attacker.  Cartels alone: C = 0.69 to 0.98, mean 0.84.
+
+**2. Double oracle** (30 cartels, 12 rounds; was 12 cartels, 6 rounds).  Loss to the re-solved
+best response = rent + 0.15 to 0.16 in every round and both modes.  Best response and public
+attacker earn 1.14 to 1.15 every round.  Rent 0.85 → 0.79 in round 1, then 0.63 to 0.79, no trend.
+Previous round's attacker: 1.15 → 0.53 to 0.75.
+
+**3. Queue steering** (10 seeds; ρ_z 0.9 and 0.99, mark lag 5 and 20, at and one tick above
+break-even).  ρ_z = 0.9: rest always during the incumbents' learning, then select on identity,
+0.101 against 0.102 with the entrant absent (paired −0.001 ± 0.004).  Select on identity during
+learning: +0.002 ± 0.004.  The incumbents' weight on selecting is 0.60 (absent) against 0.62 on
+average; the laptop finding that the entrant's selecting moves it (.38 → .68) holds only at lag
+5, break-even (.65 → .88).  ρ_z = 0.99: every cell equal to the third decimal.  Null confirmed.
+
+**4. Request allowance** (10 seeds, same cells).  ρ_z = 0.9, identity selector minus always-rest:
++0.062 ± 0.007 unconstrained, +0.054 at 4, +0.009 ± 0.009 at 2, −0.032 ± 0.010 at 1.  At the
+laptop cell (lag 5, break-even): +0.094, +0.032 at 2, −0.004 at 1; fringe −0.019 → +0.040
+(+0.022 with a resting entrant).  The fringe's profit is negative only at break-even; one tick
+above it earns +0.06 to +0.07 unconstrained.  Incumbents blocked 0.34 (allowance 2), 0.47 (1).
+ρ_z = 0.99: edge +0.10 to +0.12 at every allowance ≥ 1.
+
+**5. Defences with the strong attackers** (20 cartels, ᾱ = 0.3 and 0.5).  Cartel's profit under
+attack, rent units (ᾱ = 0.3 / 0.5):
+
+| defence | alone | exact best response | public attacker | undercut rule |
+|---|---|---|---|---|
+| none | 0.96 / 1.01 | 0.00 / 0.00 | 0.00 / 0.00 | 0.37 / 0.28 |
+| random 0.1 | 0.94 / 0.97 | 0.01 / −0.00 | 0.01 / 0.00 | 0.37 / 0.27 |
+| random 0.3 | 0.94 / 0.95 | 0.03 / 0.00 | 0.03 / 0.01 | 0.36 / 0.28 |
+| hold 2 | 0.96 / 1.01 | 0.14 / 0.07 | 0.21 / 0.07 | 0.15 / 0.17 |
+| hold 5 | 0.95 / 0.99 | 0.13 / 0.05 | 0.02 / 0.03 | 0.08 / 0.07 |
+| floor (anon) | 0.97 / 1.02 | 0.00 / 0.00 | 0.00 / 0.00 | 0.39 / 0.38 |
+| floor (id) | 0.97 / 1.02 | 0.00 / 0.00 | 0.00 / 0.00 | 0.39 / 0.40 |
+
+No defence keeps the rent against the planning attackers.  Holding quotes keeps 0.05 to 0.14
+against the exact best response (which earns 0.84 to 1.07 instead of 1.10 to 1.16) and is the
+worst defence against the rules.
+
+Figures regenerated: `fig_relearn_attack`, `fig_psro`, `fig_queue_steer`, `fig_queue_budget`,
+`fig_frontier`.  Slides, report and arXiv draft updated; the [preliminary] marks on these
+passages are removed.
