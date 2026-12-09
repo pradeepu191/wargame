@@ -23,7 +23,7 @@ those two files is still in PR #1 and in git history; all of the underlying work
 
 ### Your to-do list, in order
 
-1. **Read the drafts** (all in `paper/`): `deliverable3.pdf` (report, 3 pages), `slides_workshop2.pdf`
+1. **Read the drafts** (all in `paper/`): `deliverable3.pdf` (final report, sections a-h as the course asks, 8 pages plus references), `slides_workshop2.pdf`
    (13 slides), `arxiv_draft.pdf` (20 pages). Check that you can explain every slide; every term is
    defined in `paper/glossary.tex` (section G is the Lecture 15 vocabulary). Tell Claude what to change.
 2. **Rehearse the live demo.** Double-click `demo/index.html` (no server or internet needed).

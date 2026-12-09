@@ -65,7 +65,7 @@ numpy/pandas/scipy and breaks packages compiled against NumPy 1.x (numba, numexp
 ```bash
 conda create -n wargame python=3.11 -y && conda activate wargame   # or: python -m venv .venv
 pip install -e ".[dev]"
-python -m pytest -q                       # 38 tests, ~15 s
+python -m pytest -q                       # 94 tests, about 1.5 min
 make smoke                                # 50-episode run, writes results/smoke_seed0/
 python experiments/sweep.py experiments/configs/replicate_cfl_exp.yaml \
     --set market.alpha=0.1,0.3,0.5 --set market.n_mm=2,3 --seeds 0-9 --jobs 8   # trains the incumbents (hours)
