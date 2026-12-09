@@ -2142,3 +2142,62 @@ fills are the ones on which they were not informed at that horizon.  A signal sl
 second is not excluded.  Cancellations (the order-level archive) remain the direct test.
 
 The drafts now say: speed explains most of the gap on BTC and ETH, and not on SOL and HYPE.
+
+## Cancellations on the December 2025 order-level archive (`analysis/cancels.py`, job 6414046, Dec 8)
+
+Question: do the largest makers cancel when a previously toxic wallet trades, or are they only
+picked off less?  Data: Zenodo 18184441, every order, cancel and fill on BTC/ETH/SOL in December
+2025 (not our recording period).  `analysis/orders_probe.py` first checked the archive: trades
+join to orders by order id (maker orders 100%, taker orders 95%, user ids agree), 97% of resting
+SOL orders end cancelled, half within 0.5 s, timestamps are block times (about 0.1 s).
+
+Design.  Takers typed and the ten largest MM wallets chosen on Dec 1 to 14; events are aggressive
+orders by benign or toxic takers on Dec 15 to 31.  At risk: resting orders within 2 bps of the
+event's worst price.  Outcome: share cancelled within a window after the trade, and in the same
+window before it.  `isolated` events: the wallet has not traded for 60 s and no toxic wallet for
+5 s, so nothing about a toxic wallet is public before the trade.  `repeat`: the wallet traded in
+the last 5 s.  Markouts for the typing use a mid estimated from trade prices (no book stream).
+
+The fill gap in this month (top-10 share of benign / toxic takers' fills after Dec 15):
+SOL 0.194 / 0.114, ETH 0.142 / 0.129, BTC 0.138 / 0.077.
+
+**1. Quotes are pulled before the toxic wallet trades.**  Isolated events, hit side, share of
+at-risk orders cancelled in the second BEFORE the trade (toxic / benign events):
+
+| | SOL | ETH | BTC |
+|---|---|---|---|
+| top ten | 0.594 / 0.302 | 0.625 / 0.168 | 0.454 / 0.210 |
+| rest | 0.530 / 0.299 | 0.646 / 0.334 | 0.271 / 0.183 |
+| toxic minus benign, top minus rest | +0.062 ± 0.003 | +0.144 ± 0.008 | +0.156 ± 0.006 |
+| events (toxic / benign) | 37,397 / 15,326 | 39,791 / 11,434 | 31,069 / 17,352 |
+
+No maker can know which wallet is about to trade, and in these events no toxic wallet has been
+on the tape for 5 s, so this is not a reaction to identity.  It is one-sided: on the other side
+of the book the same second shows no excess (top ten 0.295 / 0.370, 0.155 / 0.188, 0.234 / 0.197).
+In the last 0.25 s before the trade the difference is small (top ten −0.013, +0.050, +0.029), so
+the pulling happens roughly 0.25 to 1 s ahead.  Resting orders near the price per event, toxic /
+benign: top ten 3.8 / 8.3, 7.0 / 16.2, 16.5 / 25.3; rest 15.2 / 30.4, 24.5 / 56.9, 66.3 / 84.7.
+
+**2. After a toxic wallet's first trade the top ten do not cancel more.**  Isolated events, hit
+side, toxic minus benign for the top ten: SOL −0.010, −0.032, −0.045, −0.045 (0.1, 0.25, 1, 5 s);
+ETH +0.000, −0.002, +0.002, +0.003; BTC +0.003, +0.008, +0.012, +0.002 (SEs 0.001 to 0.007).
+The rest cancel less after toxic trades on every coin.  On the other side they cancel more
+(top ten at 1 s: +0.230, +0.169, +0.125): quotes follow the price after the trade.
+
+**3. During a toxic wallet's burst (repeat events) the top ten cancel more on BTC only.**  After
+the trade, toxic minus benign, top ten: BTC +0.024, +0.071, +0.162, +0.123; ETH about zero; SOL
+negative.  The rest cancel less in all three.  In these events the window before the trade
+already contains the wallet's earlier trade, so before and after are both "during the burst",
+and a persisting price signal cannot be separated from a reaction to the wallet.
+
+Reading.  The fill gap is produced mostly before the toxic wallet appears: makers, the largest
+most of all, pull the quotes on the side about to be hit, and the toxic taker takes what is left.
+That is anticipation of a common signal, which is the speed explanation, with active cancelling
+rather than passive luck.  We find no reaction to a wallet's first trade.  BTC bursts are the
+one place an identity effect could be hiding.  This agrees with the quiet-fill test on BTC and
+ETH (Dec 8) and is less favourable to identity on SOL than that test was.
+
+Limits.  One month, a year before our recording.  Wallet types rest on a trade-based mid.  The
+at-risk set is defined around the event's worst price, known only afterwards.  Orders opened
+before midnight are not seen.  Toxic takers may simply be the wallets that trade just after
+liquidity is pulled, which is the same statement seen from the other side.
