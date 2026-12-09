@@ -2058,8 +2058,151 @@ titles are hard-coded, so do not regenerate them from the Dec 1 tables without e
 
 Simulator results are unaffected.
 
+## Workshop 2 grids at full size (`slurm/workshop2.sh`, job 6404026, Dec 6; 1 h 48 min on 48 cores)
 
-# Toward a theory: what an attacker needs, and how the cartels answer a trigger (Dec 8; `experiments/theory_check.py`, `theory_check.csv`; 30 two-maker cartels, exact model)
+All five steps completed.  The laptop-size conclusions hold; the numbers moved by 0.01 to 0.03.
+
+**1. Public attacker against a re-learning cartel** (30 two-maker cartels, ten per ᾱ; was 15).
+Entrant's profit, rent units, by block of 500 episodes, then frozen:
+
+| attacker | 500 | 1000 | 1500 | 2000 | 2500 | 3000 | frozen after |
+|---|---|---|---|---|---|---|---|
+| oracle | 0.46 | 0.50 | 0.56 | 0.61 | 0.64 | 0.65 | 1.11 |
+| public, keeps everything | 0.39 | 0.44 | 0.51 | 0.56 | 0.59 | 0.61 | 1.11 |
+| public, window 2000 | 0.39 | 0.43 | 0.48 | 0.53 | 0.56 | 0.58 | 1.04 |
+| public, window 20000 | 0.39 | 0.41 | 0.46 | 0.49 | 0.52 | 0.55 | 1.07 |
+| stale best response | 0.38 | 0.38 | 0.42 | 0.45 | 0.47 | 0.50 | 0.49 |
+
+Cartel relative to Nash while re-learning: −0.10 to −0.05 (oracle), −0.08 to −0.03 (public),
+−0.15 frozen; +0.05 to +0.13 against the stale attacker.  Cartels alone: C = 0.69 to 0.98, mean 0.84.
+
+**2. Double oracle** (30 cartels, 12 rounds; was 12 cartels, 6 rounds).  Loss to the re-solved
+best response = rent + 0.15 to 0.16 in every round and both modes.  Best response and public
+attacker earn 1.14 to 1.15 every round.  Rent 0.85 → 0.79 in round 1, then 0.63 to 0.79, no trend.
+Previous round's attacker: 1.15 → 0.53 to 0.75.
+
+**3. Queue steering** (10 seeds; ρ_z 0.9 and 0.99, mark lag 5 and 20, at and one tick above
+break-even).  ρ_z = 0.9: rest always during the incumbents' learning, then select on identity,
+0.101 against 0.102 with the entrant absent (paired −0.001 ± 0.004).  Select on identity during
+learning: +0.002 ± 0.004.  The incumbents' weight on selecting is 0.60 (absent) against 0.62 on
+average; the laptop finding that the entrant's selecting moves it (.38 → .68) holds only at lag
+5, break-even (.65 → .88).  ρ_z = 0.99: every cell equal to the third decimal.  Null confirmed.
+
+**4. Request allowance** (10 seeds, same cells).  ρ_z = 0.9, identity selector minus always-rest:
++0.062 ± 0.007 unconstrained, +0.054 at 4, +0.009 ± 0.009 at 2, −0.032 ± 0.010 at 1.  At the
+laptop cell (lag 5, break-even): +0.094, +0.032 at 2, −0.004 at 1; fringe −0.019 → +0.040
+(+0.022 with a resting entrant).  The fringe's profit is negative only at break-even; one tick
+above it earns +0.06 to +0.07 unconstrained.  Incumbents blocked 0.34 (allowance 2), 0.47 (1).
+ρ_z = 0.99: edge +0.10 to +0.12 at every allowance ≥ 1.
+
+**5. Defences with the strong attackers** (20 cartels, ᾱ = 0.3 and 0.5).  Cartel's profit under
+attack, rent units (ᾱ = 0.3 / 0.5):
+
+| defence | alone | exact best response | public attacker | undercut rule |
+|---|---|---|---|---|
+| none | 0.96 / 1.01 | 0.00 / 0.00 | 0.00 / 0.00 | 0.37 / 0.28 |
+| random 0.1 | 0.94 / 0.97 | 0.01 / −0.00 | 0.01 / 0.00 | 0.37 / 0.27 |
+| random 0.3 | 0.94 / 0.95 | 0.03 / 0.00 | 0.03 / 0.01 | 0.36 / 0.28 |
+| hold 2 | 0.96 / 1.01 | 0.14 / 0.07 | 0.21 / 0.07 | 0.15 / 0.17 |
+| hold 5 | 0.95 / 0.99 | 0.13 / 0.05 | 0.02 / 0.03 | 0.08 / 0.07 |
+| floor (anon) | 0.97 / 1.02 | 0.00 / 0.00 | 0.00 / 0.00 | 0.39 / 0.38 |
+| floor (id) | 0.97 / 1.02 | 0.00 / 0.00 | 0.00 / 0.00 | 0.39 / 0.40 |
+
+No defence keeps the rent against the planning attackers.  Holding quotes keeps 0.05 to 0.14
+against the exact best response (which earns 0.84 to 1.07 instead of 1.10 to 1.16) and is the
+worst defence against the rules.
+
+Figures regenerated: `fig_relearn_attack`, `fig_psro`, `fig_queue_steer`, `fig_queue_budget`,
+`fig_frontier`.  Slides, report and arXiv draft updated; the [preliminary] marks on these
+passages are removed.
+
+## Quiet-fill test on the fixed set (job 6412985, Dec 8)
+
+Miguel added the test to `analysis/fixedset.py`: the same fixed maker set and taker labels,
+scored only on fills after which the mid did not move within one second (`impact_1_bps == 0`).
+A maker with a faster price feed has no advantage on those fills.
+
+| fixed set, Nov 3 to Dec 1 | BTC | ETH | SOL | HYPE |
+|---|---|---|---|---|
+| all touch fills: benign / toxic share, gap | 0.118 / 0.079, +0.040 ± 0.001 | 0.166 / 0.122, +0.044 ± 0.002 | 0.344 / 0.169, +0.174 ± 0.005 | 0.237 / 0.193, +0.044 ± 0.002 |
+| quiet fills: benign / toxic share, gap | 0.139 / 0.134, +0.005 ± 0.003 | 0.170 / 0.156, +0.014 ± 0.004 | 0.371 / 0.257, +0.114 ± 0.009 | 0.237 / 0.211, +0.027 ± 0.005 |
+| quiet ratio | 1.04 | 1.09 | 1.44 | 1.13 |
+| share of the gap left on quiet fills | 13% | 32% | 66% | 61% |
+| quiet fills scored | 1.78M | 0.85M | 0.34M | 0.85M |
+| markout on quiet fills, top / rest (bps) | +0.05 / +0.00 | +0.21 / +0.12 | +0.13 / −0.16 | +0.01 / −0.14 |
+
+Reading.  On BTC the gap on quiet fills is 1.7 standard errors from zero: speed (not being
+picked off before a price move) can account for essentially all of it.  On ETH two thirds of
+the gap is on fills followed by a move.  On SOL and HYPE most of the gap survives, so speed at
+the one-second scale does not explain it.  With the full-window set the quiet gap is +0.011
+(BTC), −0.011 (ETH), +0.121 (SOL), +0.017 (HYPE).
+
+Limits of the test.  It conditions on what happened after the fill, so the toxic wallets' quiet
+fills are the ones on which they were not informed at that horizon.  A signal slower than one
+second is not excluded.  Cancellations (the order-level archive) remain the direct test.
+
+The drafts now say: speed explains most of the gap on BTC and ETH, and not on SOL and HYPE.
+
+## Cancellations on the December 2025 order-level archive (`analysis/cancels.py`, job 6414046, Dec 8)
+
+Question: do the largest makers cancel when a previously toxic wallet trades, or are they only
+picked off less?  Data: Zenodo 18184441, every order, cancel and fill on BTC/ETH/SOL in December
+2025 (not our recording period).  `analysis/orders_probe.py` first checked the archive: trades
+join to orders by order id (maker orders 100%, taker orders 95%, user ids agree), 97% of resting
+SOL orders end cancelled, half within 0.5 s, timestamps are block times (about 0.1 s).
+
+Design.  Takers typed and the ten largest MM wallets chosen on Dec 1 to 14; events are aggressive
+orders by benign or toxic takers on Dec 15 to 31.  At risk: resting orders within 2 bps of the
+event's worst price.  Outcome: share cancelled within a window after the trade, and in the same
+window before it.  `isolated` events: the wallet has not traded for 60 s and no toxic wallet for
+5 s, so nothing about a toxic wallet is public before the trade.  `repeat`: the wallet traded in
+the last 5 s.  Markouts for the typing use a mid estimated from trade prices (no book stream).
+
+The fill gap in this month (top-10 share of benign / toxic takers' fills after Dec 15):
+SOL 0.194 / 0.114, ETH 0.142 / 0.129, BTC 0.138 / 0.077.
+
+**1. Quotes are pulled before the toxic wallet trades.**  Isolated events, hit side, share of
+at-risk orders cancelled in the second BEFORE the trade (toxic / benign events):
+
+| | SOL | ETH | BTC |
+|---|---|---|---|
+| top ten | 0.594 / 0.302 | 0.625 / 0.168 | 0.454 / 0.210 |
+| rest | 0.530 / 0.299 | 0.646 / 0.334 | 0.271 / 0.183 |
+| toxic minus benign, top minus rest | +0.062 ± 0.003 | +0.144 ± 0.008 | +0.156 ± 0.006 |
+| events (toxic / benign) | 37,397 / 15,326 | 39,791 / 11,434 | 31,069 / 17,352 |
+
+No maker can know which wallet is about to trade, and in these events no toxic wallet has been
+on the tape for 5 s, so this is not a reaction to identity.  It is one-sided: on the other side
+of the book the same second shows no excess (top ten 0.295 / 0.370, 0.155 / 0.188, 0.234 / 0.197).
+In the last 0.25 s before the trade the difference is small (top ten −0.013, +0.050, +0.029), so
+the pulling happens roughly 0.25 to 1 s ahead.  Resting orders near the price per event, toxic /
+benign: top ten 3.8 / 8.3, 7.0 / 16.2, 16.5 / 25.3; rest 15.2 / 30.4, 24.5 / 56.9, 66.3 / 84.7.
+
+**2. After a toxic wallet's first trade the top ten do not cancel more.**  Isolated events, hit
+side, toxic minus benign for the top ten: SOL −0.010, −0.032, −0.045, −0.045 (0.1, 0.25, 1, 5 s);
+ETH +0.000, −0.002, +0.002, +0.003; BTC +0.003, +0.008, +0.012, +0.002 (SEs 0.001 to 0.007).
+The rest cancel less after toxic trades on every coin.  On the other side they cancel more
+(top ten at 1 s: +0.230, +0.169, +0.125): quotes follow the price after the trade.
+
+**3. During a toxic wallet's burst (repeat events) the top ten cancel more on BTC only.**  After
+the trade, toxic minus benign, top ten: BTC +0.024, +0.071, +0.162, +0.123; ETH about zero; SOL
+negative.  The rest cancel less in all three.  In these events the window before the trade
+already contains the wallet's earlier trade, so before and after are both "during the burst",
+and a persisting price signal cannot be separated from a reaction to the wallet.
+
+Reading.  The fill gap is produced mostly before the toxic wallet appears: makers, the largest
+most of all, pull the quotes on the side about to be hit, and the toxic taker takes what is left.
+That is anticipation of a common signal, which is the speed explanation, with active cancelling
+rather than passive luck.  We find no reaction to a wallet's first trade.  BTC bursts are the
+one place an identity effect could be hiding.  This agrees with the quiet-fill test on BTC and
+ETH (Dec 8) and is less favourable to identity on SOL than that test was.
+
+Limits.  One month, a year before our recording.  Wallet types rest on a trade-based mid.  The
+at-risk set is defined around the event's worst price, known only afterwards.  Orders opened
+before midnight are not seen.  Toxic takers may simply be the wallets that trade just after
+liquidity is pulled, which is the same statement seen from the other side.
+
+## Toward a theory: what an attacker needs, and how the cartels answer a trigger (Dec 8; `experiments/theory_check.py`, `theory_check.csv`; 30 two-maker cartels, exact model)
 
 | | ᾱ = 0.1 | 0.3 | 0.5 | range |
 |---|---|---|---|---|

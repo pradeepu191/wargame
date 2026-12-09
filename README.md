@@ -44,7 +44,9 @@ Hyperliquid data (the open L4 archive and our own live recorder).
   maker's earlier markout has rank correlation −0.5 to −0.7 with the toxic flow it takes later
   (`analysis/fixedset.py`). The earlier in-sample figure (1.9–3.6×) chose the ten makers on a
   window that included the scored days. Makers with better markouts take less toxic flow; the
-  fills alone do not show that they choose to.
+  fills alone do not show that they choose to. On fills with no price move in the next second
+  (where speed cannot help) the gap is gone on BTC (1.04×), small on ETH (1.09×) and HYPE
+  (1.13×), and large on SOL (1.44×).
 
 Paper: `paper/deliverable1.tex` (as submitted, Oct 6), `paper/deliverable1_revised.tex`
 (revised, no page limit, Oct 12). From-scratch explainer: `paper/companion.tex`.
