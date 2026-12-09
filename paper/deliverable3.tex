@@ -1,9 +1,7 @@
 \documentclass[10pt]{article}
-% Workshop 2 report, DRAFT (branch workshop2-lecture15).  Section letters follow Deliverable 2.
-% This version narrows Workshop 2 to the frame of Lecture 15 ("Planning with a Model"): the
-% entrant's problem as a Markov decision problem.  The wider set of experiments (queue game,
-% request allowance, one frontier for all levers) is on branch workshop2-next-steps and in
-% results/REPLICATION_NOTES.md; it is not claimed here.
+% Wargame Deliverable 3 (Workshop 2): final report.  Sections a) to h) follow the assignment
+% (up to 8 pages excluding references).  Every number is from results/REPLICATION_NOTES.md or
+% the CSVs in results/.  The earlier three-page version of this file is in git history (0712845).
 \usepackage[margin=0.75in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
@@ -12,78 +10,215 @@
 \usepackage[T1]{fontenc}
 \usepackage[hidelinks]{hyperref}
 \usepackage{caption}
-\captionsetup{font=small,labelfont=bf,skip=2pt}
-\setlist{nosep,leftmargin=1.2em}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlist{nosep,leftmargin=1.3em}
 \graphicspath{{../results/}{../results/live_2026_10/}}
-\setlength{\parskip}{2pt}
-\newcommand{\sect}[1]{\par\vspace{6pt}\noindent\textbf{#1}\par\vspace{1.5pt}\noindent}
+\setlength{\parskip}{2.5pt}
+\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\floatsep}{6pt}
+\setlength{\intextsep}{6pt}
+\newcommand{\sect}[1]{\par\vspace{7pt}\noindent{\large\textbf{#1}}\par\vspace{2pt}\noindent\ignorespaces}
+\newcommand{\Fanon}{\mathcal{F}^{\mathrm{anon}}}
+\newcommand{\Fid}{\mathcal{F}^{\mathrm{id}}}
+\newcommand{\For}{\mathcal{F}^{\mathrm{oracle}}}
 
-\title{\vspace{-1.6em}{\Large\textbf{Rent or Toxicity? Strategic Exploitability of Learning Market Makers\\ with Public Wallet Information}}\\[0.15em]\large Wargame Deliverable 3: Workshop 2 report (draft)}
+\title{\vspace{-1.8em}{\Large\textbf{Rent or Toxicity? Strategic Exploitability of Learning Market Makers\\ with Public Wallet Information}}\\[0.2em]\large Wargame Deliverable 3: final report}
 \author{Deepu Pradeep \quad Miguel Betran Menz\\
 \normalsize 6.S974 Games, Learning, and Security. Example 4: Algorithmic Market with Adaptive Agents}
 \date{December 2026}
 
 \begin{document}
 \maketitle
-\vspace{-2em}
+\vspace{-2.2em}
 
-\sect{a) The question, in the course's terms}
-\textbf{The setting.} \emph{Market makers} post standing offers to buy and sell around a reference price; the gap between their prices is the \emph{spread}, measured as a \emph{half-spread} $h$ in \emph{ticks} (the smallest price step). \emph{Takers} accept those offers; some are \emph{informed} and trade only when the maker loses. Learning makers settle on a spread wider than the break-even (Nash) quote $h^C$ without communicating; such a set is a \emph{cartel}, and what it earns above the Nash profit is its \emph{rent}. An \emph{entrant} is one more maker added to a trained cartel. \emph{Rent units} divide any profit by the gap between the monopoly and the Nash profit, so $1$ is the whole rent.
+\sect{a) Setting and research questions}
+\textbf{The contested system.} On an exchange, \emph{market makers} post standing offers to buy and to sell an asset, and \emph{takers} accept them. The gap between a maker's selling and buying price is the \emph{spread}. It is what takers pay to trade at once and what makers earn for standing ready. A maker also loses to \emph{informed} takers, who trade only when the maker's price is wrong. The share of informed takers in the flow is its \emph{toxicity}. With enough competing makers the spread falls to the \emph{competitive} level, where gains from ordinary takers just cover losses to informed ones.
 
-\textbf{The frame.} Lecture~15 studies a decision maker whose action today changes the situation it faces tomorrow. The entrant is such a decision maker. Against a \emph{frozen} cartel (learning switched off) its problem is a finite \emph{Markov decision problem}:
-\begin{itemize}
-\item \textbf{state} $x$: last period's quotes $(h_1,h_2,h_e)$. The cartel's learners condition on their own last quote and the best rival quote, so this summary predicts the next reward and the next state (a valid state, slide 12);
-\item \textbf{action} $a$: the entrant's half-spread, $1,\dots,24$;
-\item \textbf{transitions} $P$: deterministic. The cartel answers $x$ with its learned reaction $g(x)$, and the next state is $(g(x),a)$. The frozen cartel is part of $P$, as the missiles are in the lecture's missile-defence example;
-\item \textbf{reward} $r(x,a)$: the entrant's expected profit this period, in closed form; \textbf{turn limit}: 100 periods per episode.
-\end{itemize}
-The exact best response of Workshop~1 is backward induction on this problem: value iteration with $k$ = periods left. The frame gives Workshop~2 three questions, and this report is limited to them. (1)~How much of the attacker's take comes from \emph{looking ahead}, rather than from knowing the cartel? (2)~Can the attacker build the model $P$ from public information? (3)~What changes when the cartel keeps learning, so that it is a \emph{player} and not part of $P$? A fourth part connects the lecture's \emph{belief state} to our identity question (RQ1), and a fifth takes the side of the participant with the least information: what is optimal for an ordinary trader? New terms are defined in \texttt{paper/glossary.tex} \S G.
+\textbf{Why strategic interaction matters.} Makers today are algorithms that learn, and learning algorithms do not reach the competitive level. Independent reinforcement learners in a pricing game settle on higher prices and hold them with learned punishments \cite{calvano}, and the same happens to learning market makers \cite{cfl,cont}. What they earn above the competitive level is a \emph{rent}: profit that exists only because each learner refrains from undercutting the others. A rent is a target. A wide spread, however, is also the correct charge for toxic flow, and the two look the same in the record of trades. An adversary who undercuts a wide spread is either taking a rent or walking into losses. We treat this as a security game with four roles. The \emph{defenders} are learning makers. The \emph{attacker} is one more maker who enters a trained population. \emph{Nature} is the flow of takers. The \emph{designer} is the exchange, which sets the price grid, what is public, and how orders at the same price are served. Our laboratory is Hyperliquid, an exchange on a public blockchain, where every trade carries the persistent account address (the \emph{wallet}) of both sides. What an attacker may know about who is trading is there a design choice of the venue.
 
-\sect{b) Results}
-\textbf{b1. A quote that earns more today gives a policy that earns less} (30 two-maker cartels, ten at each toxicity level; Table~\ref{tab:planning}). On each frozen cartel we compare policies that differ only in how far they look ahead. The \emph{one-tick undercut rule} has no model: it quotes one tick inside the incumbents' last quote. The \emph{myopic} policy knows $P$ and takes the quote that pays most today. The discounted policies maximise $\sum_t\delta^t r_t$. The \emph{optimal} policy maximises the episode's total.
+\textbf{Research questions.}
+\begin{description}[leftmargin=3.2em,style=nextline,itemsep=1pt,topsep=1pt]
+\item[RQ1 (information).] What is public wallet identity worth to a maker, and through which mechanism?
+\item[RQ2 (exploitability).] How much of a learned rent can an attacker take, what must it know, and does continued learning defend the makers?
+\item[RQ3 (design).] Which changes by the makers or by the venue make the system more resilient, and who bears the cost: the makers, the attacker, or the ordinary taker?
+\end{description}
+
+\textbf{Since Workshop 1.} The feedback endorsed the plan and the practice of defining every term, and asked us to frame the background as Glosten--Milgrom with Q-learners \cite{gm,cfl} plus the theory of optimising against learners \cite{dss}. We kept that frame and carried out the plan: an attacker that uses only public information, a cartel that keeps learning under attack, a long double-oracle loop, defences tested against the strongest attacker, the ordinary trader's problem, eight weeks of recorded data and an order-level archive.
+
+\sect{b) Literature and current practice}
+\textbf{Documented practice on Hyperliquid} \cite{hldocs,albers,zhai}. Orders rest in a central limit order book and are matched by price, then by time of arrival. Prices live on a grid with five significant figures. Every order and trade is public with both wallets. The number of orders an address may place is tied to its traded volume. Our own measurements add the following. On our recording (October 6 to December 1, 2026, 41 million trades on BTC, ETH, SOL and HYPE) the quoted spread on BTC and ETH is one grid step almost always, so makers there cannot compete on price. A fill at the best price loses $0.2$--$0.5$ basis points to the mid within ten seconds. The same wallet trades twice in a row only 2--5\% of the time, and informed trading comes in bursts. In the December 2025 order archive, makers cancel almost every order they place: in a sample hour on SOL 97\% of resting orders ended cancelled, half of them within half a second.
+
+\textbf{Modelling assumptions, as opposed to documented facts.} That makers are tabular Q-learners, that takers trade one unit and are not strategic, that the asset's value is redrawn each period, and that informed trading follows a two-state regime are our assumptions. Section c) justifies each. We do not claim that Hyperliquid's makers form a cartel.
+
+\textbf{Literature.} Calvano et al.\ \cite{calvano} showed that independent Q-learners sustain prices above the competitive level. Colliard, Foucault and Lovo \cite{cfl} and Cont and Xiong \cite{cont} carry this to market making in the Glosten--Milgrom model \cite{gm}, where a wide quote is also the price of adverse selection. Cartea et al.\ \cite{ccp} show that the price grid itself supports such quotes. On the attacker's side, Deng, Schneider and Sivan \cite{dss} prove that an optimiser facing a no-regret learner earns at least its Stackelberg value (what it would earn by committing first) and strictly more against the common mean-based learners. Gleave et al.\ \cite{gleave} exploit a frozen reinforcement-learning policy by driving it into states it never trained on. McMahan et al.\ \cite{mcmahan} and Lanctot et al.\ \cite{psro} give the double-oracle loop in which each side best-responds in turn. Zhai \cite{zhai} documents that public trader identity on Hyperliquid predicts adverse selection.
+
+\textbf{What this study adds.} The literature establishes that the rent arises. We ask whether it can be attacked. We compute the attacker's best response exactly, show that public information suffices to build it, price wallet identity as a difference between information sets, test the makers' and the venue's defences against the strongest attacker, and ask who pays.
+
+\sect{c) Game formulation}
+\textbf{Players, information, actions.} Time is discrete, $t=1,\dots,T$ with $T=100$ periods per episode. Prices sit on a grid with step $\theta$ (the \emph{tick}) around a public reference price $m_t$ (the \emph{mid}).
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.3\textwidth}p{0.23\textwidth}p{0.24\textwidth}@{}}
+\toprule
+\textbf{Player} & \textbf{Knows when it acts} & \textbf{Action} & \textbf{Payoff} \\
+\midrule
+Incumbent makers $i=1..N$ (defenders) & own last quote and the best rival's last quote & half-spread $h_i\in\{1,\dots,K\}$ ticks: sell at $m_t+h_i\theta$, buy at $m_t-h_i\theta$ & own trading profit \\
+Entrant (attacker) & all last quotes, the record of trades, and one of three information sets (below) & half-spread $h_e\in\{1,\dots,K\}$ & $\lambda\,$(own profit)$\,-\,(1-\lambda)\,$(incumbents' profit) \\
+Takers (nature) & informed: the value $V_t$. Uninformed: a private reason to trade & accept the best quote or not & not strategic \\
+Venue (designer) & moves first & tick, what is public, queue rule, order allowance, fees & not modelled as a payoff \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The entrant's \emph{information set} is what it may condition on: $\Fanon$ (the record of trades without wallets) $\subset\Fid$ (with wallets) $\subset\For$ (plus the hidden state of the taker flow). The profit-maximising entrant has $\lambda=1$ and the damage-maximising one $\lambda=0$. The game is general-sum, so we report the defenders' loss and the attacker's gain separately.
+
+\textbf{Timeline of one period.} (1) All makers commit their half-spreads at the same time. (2) Nature draws the value $V_t=m_t\pm d_t$ with $d_t\sim\mathrm{Exp}(\mu)$, and one taker. (3) An informed taker trades if and only if the best (lowest) quote is strictly inside $V_t$. An uninformed taker trades if and only if a private valuation $m_t+\mathcal N(0,\sigma_L^2)$ crosses the best quote. One unit goes to a maker at the best quote, with ties split at random. (4) The trade becomes public at once, with the taker's wallet if the venue publishes wallets. Its outcome (the \emph{mark}) becomes public $L$ periods later. (5) Learners update. We use $K=24$, $\theta=0.5$, $\sigma_L=8$, $\mu=5$.
+
+\textbf{Payoffs and benchmarks.} When the best quote is $h$ and the informed share is $\alpha$, the makers' total expected payoff per period is
+\[
+\Pi(h;\alpha)=(1-\alpha)\,2x\,\bar\Phi(x/\sigma_L)-\alpha\,\mu\,e^{-x/\mu},\qquad x=h\theta ,
+\]
+with $\bar\Phi$ the standard normal tail. The first term is what uninformed takers pay and the second is the loss to informed ones. The makers at the best quote share it. The \emph{Nash quote} $h^C=\min\{h:\Pi\ge0\}$ is the equilibrium of the one-shot game, because any wider quote is profitably undercut. The \emph{monopoly quote} $h^M=\arg\max_h\Pi$ is what a single maker would choose. \emph{Example:} at toxicity $\bar\alpha=0.3$, $h^C=4$ and $h^M=14$ ticks, and the monopoly earns $1.38$ per period more than Nash. The \emph{rent index} $C=(\Pi_{\mathrm{alone}}-\Pi^C)/(\Pi^M-\Pi^C)$ places a set of makers between Nash (0) and monopoly (1). \emph{Rent units} divide any profit by $\Pi^M-\Pi^C$. The uninformed taker's expected gain from trade is also closed-form, $S(h;\alpha)=(1-\alpha)\,2\,[\sigma_L\phi(x/\sigma_L)-x\bar\Phi(x/\sigma_L)]$, and falls as the best quote widens.
+
+\textbf{Taker flow.} Takers come from 50 wallets with persistent toxicities $\alpha_j$. A hidden \emph{regime} $z_t\in\{$calm, toxic$\}$ is kept with probability $\rho_z$. In the toxic regime wallets arrive in proportion to $\alpha_j$ and in the calm one to $1-\alpha_j$, so who just traded is evidence about the state the next taker shares.
+
+\textbf{A second mode for one-tick books.} Where the spread cannot move (section b), we pin it and let each maker choose to \textsc{rest} an order at the best price or stay \textsc{out}. Resting makers are served first-in-first-out and a maker that steps out loses its place. This \emph{queue mode} is used for the venue's levers in g).
+
+\textbf{Main simplifications and why.} (i) The value is redrawn every period. This makes the game stationary and gives $h^C$, $h^M$ and $S$ in closed form, at the price of no inventory risk and no price discovery. (ii) Incumbents are tabular learners with a two-variable state, as in \cite{cfl}. This reproduces the published rent and makes an exact attack computable. (iii) Takers are not strategic and the entrant's fills do not change the flow. (iv) One venue, all quotes public. (v) Regimes and the mark lag are in the model because the data asked for them (bursts of informed trading, outcomes known only after the price moves).
+
+\sect{d) Solution approach}
+\textbf{The stage game} is solved in closed form: $h^C$ and $h^M$ above bracket every outcome, and the stage game's Stackelberg value for the entrant is $0.06$ rent units, so almost nothing can be earned against rational one-shot players.
+
+\textbf{The entrant's problem against a trained cartel is a Markov decision process.} A \emph{cartel} is a trained set of makers that holds a wide spread (no communication is implied). Once its learning is switched off (\emph{frozen}), it answers last period's quotes with a fixed \emph{reaction function} $g$. The entrant then faces a finite-horizon decision problem: the state is last period's quote vector ($K^{N+1}$ states), the action is its own quote, the transition is $x'=(g(x),a)$, and the reward is its share of $\Pi$. Backward induction solves it exactly for any $\lambda$. This fits the problem because it gives the true best response, an upper bound on what any attacker with the same information can earn, with no learning error on the attacker's side. Simulated and computed values agree to $0.03$.
+
 \begin{table}[h]\centering\small
-\caption{Entrant's profit per period, rent units, mean over ten cartels per toxicity level $\bar\alpha$; evaluated on the model from the episode's starting state. The simulator column plays the same policies in the real simulator (random tie-breaking in the cartel, real takers), $\bar\alpha$ pooled.}\label{tab:planning}
+\caption{Entrant's profit per period in rent units against frozen two-maker cartels (ten per toxicity level). The policies differ only in what they know and how far they look ahead. The last column plays them in the simulator.}\label{tab:planning}
 \begin{tabular}{lcccc}
 \toprule
 policy & $\bar\alpha=0.1$ & $0.3$ & $0.5$ & simulator \\
 \midrule
-one-tick undercut (no model) & 0.53 & 0.48 & 0.46 & 0.50 \\
-myopic (knows $P$, $\delta=0$) & 0.91 & 0.94 & 0.95 & 0.94 \\
-$\delta=0.5$ & 1.20 & 1.08 & 1.16 & 1.15 \\
-$\delta=0.9$ & 1.21 & 1.08 & 1.17 & 1.15 \\
-optimal (100-period total) & 1.21 & 1.08 & 1.17 & 1.15 \\
+undercut the last quote by one tick (no model) & 0.53 & 0.48 & 0.46 & 0.50 \\
+myopic: knows $g$, maximises today's profit & 0.91 & 0.94 & 0.95 & 0.94 \\
+discounted, $\delta=0.5$ & 1.20 & 1.08 & 1.16 & 1.15 \\
+optimal over the 100-period episode & 1.21 & 1.08 & 1.17 & 1.15 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Knowing the cartel's reaction roughly doubles the take (undercut to myopic). Looking ahead adds the rest, $0.13$--$0.30$ rent units, and a discount of $0.5$ already gets almost all of it. Looking ahead also makes the take reliable: across cartels the myopic entrant earns between $0.10$ and $1.25$ in the simulator, the optimal one between $1.02$ and $1.25$. The simulator agrees with the model to $0.03$ for every policy. On the first cartel, both entrants earn $1.21$ in the first period, but the myopic one quotes 13 ticks and the cartel answers at 13, while the optimal one quotes 12 and the cartel widens to 21. The myopic entrant keeps taking the best quote of the day, and the cartel tightens to 9 and then 7 ticks (profits $1.05$, $0.86$). The optimal entrant quotes 14 ticks in the second period for $1.20$, $0.01$ below the best it could take that day, and the cartel stays wide: later periods pay $1.20$--$1.21$. This is the lecture's ``a cheaper route can give a costlier policy'' (slide 15), with profit in place of cost. On average along the optimal path the incumbents quote $16$--$22$ ticks, against $9$--$17$ along the myopic one: the attacker keeps the cartel wide and stays just inside it.
-
-\textbf{b2. The model can be built from public information} (60 cartels, two and three makers). In our market every value of $P$ is visible on the public book: the cartel's answer appears next to the quotes it answered. An entrant that first quotes at random for a \emph{probing budget}, records the answers, and plans on its estimate is model-based with a learned model. After 1000 probing periods it matches the policy planned with the true $P$ to the second decimal ($1.08$--$1.21$ rent units). Probing costs profit, so the best budget is two to ten episodes. As in the lecture's belief problem, feedback is selective: the entrant learns $P$ only in the states it visits. Probing at random visits enough of them here.
-
-\textbf{b3. A cartel that keeps learning is a player} (30 two-maker cartels; Figure~\ref{fig:relearn}). If the cartel resumes learning under attack, it responds to the entrant's policy and can no longer be folded into $P$: the problem becomes a game. We ran the simplest version: the cartel re-learns for 3000 episodes against the attacker, then stops. While it learns, an entrant that re-plans on the cartel's current reaction earns $0.46$--$0.65$ rent units instead of $1.1$, because the exploring cartel quotes tighter; the public attacker stays within $0.07$ of it. The cartel itself earns about the Nash profit throughout. An entrant that never re-plans leaves the cartel $0.05$--$0.13$ of its rent. Alternating the two sides for twelve rounds gave the same picture in every round. We read this as: in our model, learning lowers what the attacker can take but does not bring the rent back. We do not claim an equilibrium of the game.
+\textbf{Interpretation.} Knowing the reaction function roughly doubles the take, and looking ahead adds the rest (Table~\ref{tab:planning}). The optimal entrant undercuts the \emph{reaction}, not the last trade: it quotes one tick inside what the incumbents are about to quote and gives up a little profit in some periods so that the cartel stays wide ($16$--$22$ ticks against $9$--$17$ under the myopic entrant). Over 60 cartels with two and three makers it takes more than the cartel's whole rent in every one (Figure~\ref{fig:br}) and earns $1.08$--$1.20$ rent units, the monopoly profit itself. The damage-maximising entrant ($\lambda=0$) does the opposite. It steers the cartel inside its break-even quote, takes no trades and no risk, and the incumbents lose two to three times their rent to informed takers.
 
 \begin{figure}[h]\centering
-\includegraphics[width=0.95\textwidth]{fig_relearn_attack.pdf}
-\caption{Entrants against a cartel that re-learns until the dotted line and is then frozen. 30 two-maker cartels.}\label{fig:relearn}
+\includegraphics[width=0.8\textwidth]{fig_attackers.pdf}
+\caption{Left: what each attacker takes from a frozen cartel, as the cartel's loss and the attacker's own profit (rent units, means over 60 cartels, 95\% intervals). The dashed line is the cartel's whole rent. Right: three rounds of the cartel re-learning and the entrant re-solving.}\label{fig:br}
 \end{figure}
 
-\textbf{b4. Identity as part of the state} (data, Oct 6 -- Dec 1). For a maker deciding whether to keep an order standing, the lecture's question ``what must the state contain?'' has two answers. Without identities, the state is the public tape. With public wallets it also contains each wallet's record, the number of fills and toxic fills, which is the lecture's belief state $(n,h)$ for that wallet. On Hyperliquid the makers with better markouts take less of the toxic wallets' flow. With the ten largest makers and the wallet labels fixed before Nov 3 and scored on Nov 3 -- Dec 1, those makers take $1.2$--$2.0\times$ fewer fills from previously toxic wallets on all four coins (the gap shrinks over the weeks on ETH and SOL); across 159--383 makers per coin, a maker's earlier markout has rank correlation $-0.5$ to $-0.7$ with the share of toxic flow it takes later; and a wallet's label stays useful for at least ten days. This does not show that makers choose their counterparties: toxic wallets picking off slower makers would look the same. On fills with no price move in the next second, which speed cannot explain, the ratio falls to $1.0$--$1.4$: not significant on BTC, significant on ETH, SOL and HYPE. Lecture~15 points to two questions we have not answered. First, avoiding a wallet gives selective feedback: a maker that stops trading with a wallet no longer sees whether it has turned benign, so avoidance could be a trap (slide 37). Second, more information can lower the gains from trade in a game (slides 41--42). Public wallets are such information, and in the stress episode of Oct 29 one identity-blind wallet among the ten largest absorbed the toxic flow the others did not take.
+\textbf{When both sides adapt} we alternate: the cartel re-learns against the current best response and the entrant re-solves (a double oracle \cite{mcmahan,psro}). \textbf{The value of identity} is computed as the profit of a Bayesian entrant on $\Fid$ minus the same entrant on $\Fanon$, paired by random seed. Results for both are in e) and f).
 
-\textbf{b5. The ordinary trader} (new; Figure~\ref{fig:retail}). The results above take the makers' and the attacker's side; we also solve the problem of the participant with the least information, in the same frame. \emph{A customer who has to trade} (moving savings in or out) is the model's uninformed taker; her gains from trade fall in closed form as the quote widens. Along the paths of b1 the cartel leaves her $35$--$47\%$ of what she keeps at the Nash quote, and the attacker that is best for itself leaves her $36$--$39\%$, because it holds the cartel wide. The myopic entrant leaves her $50$--$60\%$. \emph{A speculator with no information} pays the half-spread $x$ on every bet and needs to be right with probability above $\tfrac12+x/(2\mu)$, where $\mu$ is the mean price move: $0.55$ on a one-tick book, above one at the cartel's quotes. Not knowing whether she has an edge, she is the lecture's ship with an unknown hit rate: trading teaches her, stopping teaches nothing. With an optimistic prior (right 60\% of the time, worth ten trades), a year of daily chances and savings of 20 average price moves, the trader who never updates loses everything in 74\% of years; the myopic Bayesian stops after about 12 trades, loses $1.2$ moves and is ruined in $0.3\%$; a patient Bayesian ($\delta=0.99$) experiments for 56 trades and loses $5.6$. Patience pays only if a real edge is plausible: with $p=0.6$ the myopic rule abandons the edge in 77\% of runs (the trap of slide 37). \emph{A limit order instead} is the identity-blind fringe of the queue game: it loses when professionals select by wallet ($-0.025$ per period, against $+0.020$ when they do not; three seeds).
+\sect{e) Learning and adaptation}
+\textbf{Q-learning makers (the defenders).} Each incumbent observes the state $s=$ (own last quote, best rival's last quote) and its own profit $r$, and updates $Q(s,a)\leftarrow(1-\eta)Q(s,a)+\eta\,[r+\gamma\max_{a'}Q(s',a')]$ with $\gamma=0.95$, choosing a random quote with a probability that decays over $2\times10^4$ training episodes. \emph{Behaviour:} two or three such learners settle at $10.8$, $14.9$ and $17.4$ ticks at $\bar\alpha=0.1,0.3,0.5$, against Nash quotes of $2,4,8$. The rent index is $C=0.83,0.86,0.78$ (standard deviation over ten seeds $0.01$--$0.02$), which replicates \cite{cfl}, and $0.71$--$0.87$ across $N\in\{2,3,5\}$, learning rates and initialisations. The mechanism is restraint: in 55--83\% of visited states a rival sits where undercutting would pay today, and in 96--100\% of those states the learner's preferred action does not undercut.
+
+\textbf{A no-regret maker (EXP3).} This learner has no state. It keeps a weight per quote, observes only its own profit, and shifts weight toward quotes that paid. Two of them hold no rent ($C\in[-0.16,+0.12]$): the rent needs memory. One alone finds the monopoly quote ($C=0.89$--$0.98$), and the one-tick undercut rule then takes its whole rent, four to eight times the entrant's Stackelberg value. This is the ``strictly more than Stackelberg'' case of \cite{dss}, observed in our market.
+
+\textbf{An attacker that learns the cartel from the public book.} The exact best response in d) reads the cartel's Q-tables. It does not need them. Each period the public book shows every incumbent's new quote next to the state it answered. The attacker quotes at random for $B$ periods, records the reaction function cell by cell, assumes the Nash quote in cells it has not seen so that the plan never relies on them, and solves the same decision process on the estimate. This is model-based learning with exploration that has a cost, since random quotes earn nothing. \emph{Behaviour} (Table~\ref{tab:public}): 200 periods are enough to take the rent and 1000 to match the exact best response, for two and for three makers.
+
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\caption{The public-information attacker: profit after $B$ probing periods, rent units, 60 frozen cartels.}\label{tab:public}
+\begin{tabular}{lccccc}
+\toprule
+probing periods $B$ & 0 & 200 & 1000 & 5000 & reads the tables \\
+\midrule
+two makers ($\bar\alpha=0.1$ / $0.3$ / $0.5$) & .21 / .09 / .18 & 1.12 / 1.06 / 1.15 & 1.20 / 1.08 / 1.16 & 1.21 / 1.09 / 1.16 & 1.21 / 1.09 / 1.17 \\
+three makers & .22 / .09 / .21 & 1.10 / 1.07 / 1.14 & 1.20 / 1.09 / 1.16 & 1.21 / 1.09 / 1.16 & 1.20 / 1.08 / 1.16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{A Bayesian entrant that uses wallets (RQ1).} This entrant keeps a posterior over each wallet's toxicity from scored trades and a belief over the regime from the sequence of wallets, and undercuts only when the incumbents' quote exceeds the break-even quote for its forecast. Three findings (Figure~\ref{fig:lag}). (i) The obvious mechanism, that a toxic wallet trades again, is worth $+0.15$ to $+0.30$ rent units only if a wallet repeats with probability $0.9$ or more. At the 2--5\% the data show, it is worth zero. (ii) Value comes from spells plus delay. With an immediate mark, identity adds only $+0.03$ to $+0.06$. As the mark arrives later the anonymous entrant's profit falls and the identity entrant's does not, and the gap reaches $+0.16\pm0.07$. (iii) Where an undercut pays in every state ($\bar\alpha\le0.3$ against wide cartels) identity is worth nothing.
 
 \begin{figure}[h]\centering
-\includegraphics[width=0.98\textwidth]{fig_retail.pdf}
-\caption{The ordinary trader: gains from trade kept under each market structure; the speculator's quitting lines; expected profit over a year by policy, with the probability of losing the savings set aside.}\label{fig:retail}
+\includegraphics[width=0.78\textwidth]{fig_lag.pdf}
+\caption{Left: the anonymous entrant's profit decays as the outcome of a trade becomes known later, and the entrant that sees wallets does not need the outcome. Right: the value of identity grows with the delay, up to the length of a spell.}\label{fig:lag}
 \end{figure}
 
-\sect{c) Prototype: a visual replay}
-\texttt{python experiments/trace.py -{}-all} records the scenarios from the real simulator, and \texttt{demo/index.html} replays them period by period in a browser. It shows the makers' quotes against the Nash and monopoly quotes, each taker's order, and running profit, with a playback rate of 1--200 periods per second. Two runs play side by side; for this talk, the myopic entrant next to the optimal one, which shows b1 period by period. The player contains no model logic, and a test pins each recording to the experiment code. Table~\ref{tab:planning} is \texttt{python experiments/planning\_view.py}.
+\textbf{On the real book the identity reading is not established.} With the ten largest makers and the wallet labels fixed before November 3 and scored afterwards, those makers take $1.2$--$2.0\times$ fewer fills from previously toxic wallets on all four coins, and across 159--383 makers per coin a maker's earlier profit per fill has rank correlation $-0.5$ to $-0.7$ with the toxic flow it takes later. But on fills with no price move in the next second, where being faster cannot help, the gap disappears on BTC and shrinks to a third on ETH (it keeps about two thirds on SOL and HYPE). In the December 2025 order archive, makers cancel their nearby orders in the second \emph{before} a toxic wallet trades ($45$--$63\%$ of them for the ten largest, against $17$--$30\%$ before a benign wallet), when no one can know who is about to trade, and they do not cancel more after its first trade. The gap in fills is therefore mostly anticipation of a signal that makers and toxic takers both see. The one place a reaction to the wallet could hide is a toxic wallet's burst on BTC, where the largest makers do cancel more ($50\%$ against $33\%$ within a second).
 
-\sect{d) Limitations}
-Each result above rests on a modelling choice. The cartel's learners are tabular and, in b1--b2, frozen; the MDP view depends on that. The numbers in b1 come from the model's deterministic path; the simulator column checks them. b3 uses two-maker cartels only, and we have run only the simplest form of the game. b4 is observational. The trap and the cost of information are open questions, not findings. b5's speculator bets one unit at a time on one-period moves and sees at once whether she was right.
+\sect{f) Contested conditions}
+\textbf{The adversarial attack} is the entry of the attacker of d) and e) into a trained market. Against frozen makers it takes the whole rent (Table~\ref{tab:planning}). The question for this section is whether makers that keep adapting do better.
 
-\sect{e) Plan to the end of term}
-(1)~Extend b3 to three-maker cartels and other re-learning schedules (b3 is now at full size on the 30 two-maker cartels). (2)~Test the trap question on the order-level archive: do makers that avoid a wallet return to it when it turns benign? (3)~Write up b1--b5 for the preprint in mid-December, with the queue-game and venue-rule experiments as preliminary material in an appendix.
-\sect{f) Ethics}
-Results on how to exploit learning market makers are dual-use. We report them for tabular learners in a stylised simulator, where they inform venue design, and b5 pairs them with who bears the cost: the least-informed participant pays for both the cartel and its attacker. On data we use only public records, report aggregates and never single out a wallet. Nothing here is investment advice.
+\textbf{Makers that keep learning under attack.} We switch the cartel's learning back on for 3000 episodes while it is attacked, then freeze it (30 two-maker cartels, Figure~\ref{fig:relearn}). While the cartel learns, the attacker that re-solves on the cartel's current tables earns $0.46$--$0.65$ rent units instead of $1.1$, because an exploring cartel quotes tighter and there is less to take. The public-information attacker stays within $0.07$ of it. The cartel itself earns slightly less than the Nash profit throughout ($-0.10$ to $-0.03$ rent units relative to it). Learning under attack lowers the attacker's take and does not bring the rent back. The only attacker the cartel recovers against is a stale one that never re-solves (the cartel keeps $0.05$--$0.13$).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.93\textwidth]{fig_relearn_attack.pdf}
+\caption{Attackers against a cartel that re-learns until the dotted line and is then frozen. Left: the entrant's profit. Middle: the cartel's profit relative to Nash. Right: the cartel's quote. Bands are 95\% intervals over 30 cartels.}\label{fig:relearn}
+\end{figure}
+
+\textbf{Taking turns for twelve rounds.} The cartel re-learns against the latest best response, or against a mixture of all best responses found so far, and the entrant re-solves. The loop does not settle anywhere better for the cartel. In every round and both variants its loss to the re-solved best response equals its rent plus $0.15$--$0.16$, and that attacker earns $1.14$--$1.15$. Re-learning buys protection only against attackers already seen: the previous round's attacker falls from $1.15$ to $0.53$--$0.75$. The cartel's rent drifts from $0.85$ to $0.63$--$0.79$. Adversarial training makes it slightly less collusive and no less exploitable. We do not claim an equilibrium of this learning game.
+
+\textbf{A non-adversarial disruption: the flow turns toxic.} A cartel keeps $C=0.80$--$0.86$ on any market calmer than the one it trained on. On a more toxic one its rent collapses ($C=0.23$ for the $\bar\alpha=0.1$ cartel at $0.5$), because its learned quotes are too tight for the new flow. On the real book, during the selling of October 29, 2026, the gap of section e) disappeared for five hours on ETH. One high-volume wallet that ignored identities, among the ten largest makers at the time, raised its share of fills and absorbed the toxic flow at a loss.
+
+\textbf{What this means for the system.} The party the system serves is the uninformed taker. Under the cartel alone she keeps $35$--$47\%$ of the gains from trade she would keep at the Nash quote. Under the attack that is best for the attacker she keeps $36$--$39\%$, because that attacker holds the cartel wide and sits just inside it. The rent changes hands and the customer is no better off. Only the cruder attackers help her (myopic $50$--$60\%$, one-tick undercut $55$--$63\%$). A speculator with no information fares worse still: at the cartel's quotes no directional bet can pay, and on a one-tick book one who never updates her belief loses her savings in 74\% of simulated years, against $0.3$--$3.8\%$ with a Bayesian quitting rule \cite{rothschild}.
+
+\sect{g) Resilient design}
+We compare the original design with six changes: three the makers can adopt alone and three the venue can impose. The first group is evaluated in the spread mode on 20 cartels, the second in the queue mode on ten seeds. In each case we report the \emph{nominal} condition (no attacker) and the \emph{contested} one.
+
+\textbf{Changes the makers can make} (Table~\ref{tab:def}). \emph{Randomise:} with probability $0.3$ quote one tick off the learned quote, to blur the reaction function. \emph{Hold:} change the quote only every second period, to be harder to steer. \emph{Floor:} never quote inside the break-even quote for the current forecast of toxicity. Against the simple undercut rule the floor is the best of the three, and it costs nothing when no one attacks. Against the attacker that plans, none of them protects the rent: the randomised reaction is still identified by its most frequent answer, and the floor is not binding where that attacker holds the cartel. Holding the quote is the only change that keeps anything ($0.10$), and it is the worst of the three against the undercut rule. It is also the only one that helps the customer under the planning attack ($0.46$ against $0.37$), because the attacker can no longer hold a slow cartel as wide.
+
+\begin{table}[h]\centering\small
+\caption{Makers' own defences, nominal and contested (20 cartels, $\bar\alpha=0.3$ and $0.5$ pooled). Makers' profit in rent units. Takers: the uninformed taker's gains from trade as a share of what she keeps at the Nash quote.}\label{tab:def}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{makers' profit} & \multicolumn{3}{c}{takers' share} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+design & no attack & undercut rule & planning attacker & no attack & undercut rule & planning attacker \\
+\midrule
+original & 0.98 & 0.32 & 0.00 & 0.36 & 0.57 & 0.37 \\
+randomise ($0.3$) & 0.95 & 0.32 & 0.02 & 0.39 & 0.61 & 0.42 \\
+hold for 2 periods & 0.99 & 0.16 & 0.10 & 0.37 & 0.55 & 0.46 \\
+floor on the forecast & 1.00 & 0.39 & 0.00 & 0.36 & 0.52 & 0.37 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Changes the venue can make} (queue mode, where the spread is pinned and the contest is over who takes which fill).
+\begin{itemize}
+\item \emph{Hide the wallets.} With wallets public, makers recognise a toxic spell and withdraw: an uninformed taker is filled only $23$--$30\%$ of the time in the toxic regime, makers earn $0.12$--$0.14$ per period, and a maker that ignores identities earns $-0.13$ to $-0.29$. With wallets hidden and a late mark, makers cannot tell in time and keep resting: she is filled $71$--$75\%$ of the time and makers earn about zero. Anonymity is a transfer from makers to uninformed takers under stress. Its cost is that makers earn nothing for standing there.
+\item \emph{A tight order allowance.} A maker that selects its fills must cancel and re-place. With an allowance of placements per episode plus one per fill, the selecting entrant's edge over a maker that simply rests falls from $+0.062\pm0.007$ per period (no limit) to $+0.009\pm0.009$ at two placements per hundred periods and $-0.032\pm0.010$ at one. The identity-blind maker's profit rises from $-0.02$ to $+0.04$ (break-even quote, mark lag 5). The cost is depth: selecting makers are locked out of $34$--$47\%$ of the periods in which they want to rest. When regimes are long the allowance rarely binds.
+\item \emph{A fee for priority in the queue.} At the level that maximises the venue's revenue it collects two to four times the makers' total rent and leaves every maker at or below zero. A cheap fee doubles the best-informed maker's profit. The identity-blind maker pays in both cases.
+\end{itemize}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\textwidth]{fig_frontier.pdf}
+\caption{Every design on two axes: what the makers earn with no attack and what they earn against the worst attacker in our set. Left: the makers' own defences (spread mode). Right: the venue's levers (queue mode).}\label{fig:frontier}
+\end{figure}
+
+\textbf{What the comparison reveals.} No change protects the rent against an attacker that plans, and from the system's side the rent is not what needs protecting. What the designs change is who holds the toxic flow and what the uninformed taker gets. A minimum quote lifetime (the hold, which a venue could impose) and a tight order allowance both take away the advantage of reacting fastest. Each helps the slowest participants, and each costs displayed depth or the makers' profit under simple attacks. Hiding wallets protects uninformed takers in stress at the makers' expense. The trade-off in every case is between rewarding makers for avoiding toxic flow and keeping liquidity available to those who cannot.
+
+\sect{h) Prototype}
+The prototype is a Python package with a browser replay (\url{https://github.com/pradeepu191/wargame}; run instructions in \texttt{README.md}).
+\begin{itemize}
+\item \textbf{Simulator} (\texttt{sim/}): the market of section c) in both modes, the taker population with regimes, the closed-form benchmarks, and the agents: Q-learner, EXP3, rule entrants, the Bayesian identity filter, the exact best response by backward induction, and the public-information attacker.
+\item \textbf{Experiments} (\texttt{experiments/}): one script per result, each writing a table to \texttt{results/}. \texttt{make smoke} trains a small cartel in under a minute. \texttt{make figures} redraws every figure from the committed tables.
+\item \textbf{Data} (\texttt{data/}, \texttt{analysis/}): a recorder for Hyperliquid's public feed and the analyses of section e), including the order-level archive.
+\item \textbf{Replay} (\texttt{demo/index.html}): open the file in a browser, with no server. It replays fifteen recorded runs of the real simulator period by period: the makers' quotes against the Nash and monopoly quotes, each taker's order and whether it was informed, and running profit. Two runs can be shown side by side, for example the myopic and the optimal entrant on the same cartel. The page contains no model logic, and a test pins the recordings to the experiment code.
+\item \textbf{Tests}: 94 unit tests cover the benchmarks, the learners, the exact solver against simulation, and each analysis on synthetic data (\texttt{python -m pytest -q}).
+\end{itemize}
+
+\textbf{Limitations.} The learners are small tables and the takers follow fixed rules. Function-approximation learners may be harder to identify and are untested. There is no inventory risk and no depth beyond the best price, where the data place most of a large taker's cost. The re-learning results use two-maker cartels and one schedule. The data cover one venue: eight weeks of our recording and one month of the archive, a year apart, and the archive's wallet labels rest on a mid estimated from trade prices. \textbf{Ethics.} Results on exploiting learning market makers are dual-use. We report them for tabular learners in a stylised simulator, use only public records, report aggregates, and never single out a wallet. Nothing here is investment advice.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
+\bibitem{gm} L. R. Glosten, P. R. Milgrom. Bid, ask and transaction prices in a specialist market with heterogeneously informed traders. \emph{J.\ Financial Economics} 14, 1985.
+\bibitem{calvano} E. Calvano, G. Calzolari, V. Denicol\`o, S. Pastorello. Artificial Intelligence, Algorithmic Pricing, and Collusion. \emph{AER} 110(10), 2020.
+\bibitem{cfl} J.-E. Colliard, T. Foucault, S. Lovo. Algorithmic Pricing and Liquidity in Securities Markets. \emph{Review of Financial Studies}, 2026.
+\bibitem{cont} R. Cont, W. Xiong. Dynamics of market making algorithms in dealer markets: learning and tacit collusion. \emph{Mathematical Finance} 34(2), 2024.
+\bibitem{ccp} \'A. Cartea, P. Chang, J. Penalva. Algorithms and Supracompetitive Prices in Electronic Markets: The Impact of Tick Size. SSRN 4105954, 2026.
+\bibitem{dss} Y. Deng, J. Schneider, B. Sivan. Strategizing against No-Regret Learners. \emph{NeurIPS} 2019.
+\bibitem{gleave} A. Gleave, M. Dennis, C. Wild, N. Kant, S. Levine, S. Russell. Adversarial Policies: Attacking Deep Reinforcement Learning. \emph{ICLR} 2020.
+\bibitem{mcmahan} H. B. McMahan, G. J. Gordon, A. Blum. Planning in the Presence of Cost Functions Controlled by an Adversary. \emph{ICML} 2003.
+\bibitem{psro} M. Lanctot et al. A Unified Game-Theoretic Approach to Multiagent Reinforcement Learning. \emph{NeurIPS} 2017.
+\bibitem{zhai} D. Zhai. Public Trader Identity: Adverse Selection and Return Predictability. arXiv:2608.04373, 2026.
+\bibitem{albers} J. Albers, M. Cucuringu, S. Howison, A. Y. Shestopaloff. An Open Book: Level 4 Order Book Data from the Hyperliquid Exchange. SSRN 6465720, 2026.
+\bibitem{hldocs} Hyperliquid Documentation. \url{https://hyperliquid.gitbook.io/hyperliquid-docs}, accessed Oct.\ 2026.
+\bibitem{rothschild} M. Rothschild. A two-armed bandit theory of market pricing. \emph{J.\ Economic Theory} 9(2), 1974.
+\end{thebibliography}
 \end{document}
