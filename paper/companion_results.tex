@@ -9,7 +9,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{setspace}
 \usepackage{graphicx}
-\graphicspath{{../results/}{../results/live_2026_10/}}
+\graphicspath{{../results/}{../results/live_2026_10/}{../results/zenodo_2025_12/}}
 \setlist{itemsep=2pt,topsep=3pt}
 \setstretch{1.05}
 
@@ -791,11 +791,12 @@ resting in toxic spells and ordinary takers still get filled ($71$--$75\%$ of th
 makers withdraw (fills $23$--$30\%$). \textbf{Priority fee}: paying to jump the queue turns resting into
 an auction that can absorb two to four times the makers' rent. \textbf{Request allowance} (Workshop~2):
 capping how many orders an address may place per 100 periods. At one placement per 100 periods the
-selector's edge over simply resting is gone ($+0.10\to-0.015$) and the fringe goes from $-0.025$ to
-$+0.030$; the cost is that selectors are locked out $38$--$48\%$ of the time they want to rest.
+selector's edge over simply resting is gone ($+0.09\to-0.004$ at the break-even quote, $+0.06\to-0.03$
+averaged over the settings; ten seeds) and the fringe goes from $-0.02$ to $+0.04$; the cost is that
+selectors are locked out $34$--$47\%$ of the time they want to rest.
 \item Steering the queue's learners (behave one way while they learn, switch later) gained nothing:
-$0.084$ per period against $0.083$. In the queue the attacker's profit comes from choosing takers, not
-from the other makers' reaction.
+$0.101$ per period against $0.102$ (ten seeds). In the queue the attacker's profit comes from choosing
+takers, not from the other makers' reaction.
 \end{itemize}
 \begin{warning}
 \textbf{No rule we tested protects the makers' rent.} What the rules decide is \emph{who ends up
@@ -805,18 +806,18 @@ holding the toxic flow}: the selectors, the fringe, or ordinary takers who canno
 \subsection{What if the cartel keeps learning? (Workshop 2)}
 A frozen cartel is the easy case. We let the cartel resume learning while it is being attacked.
 \begin{enumerate}
-\item \textbf{Re-learning under attack} (15 cartels). While it learns, the cartel explores and quotes
-tighter, so an attacker that keeps re-solving earns $0.45$--$0.64$ rent units instead of $1.13$. But the
-cartel itself earns at or slightly below the competitive profit the whole time ($-0.09$ to $-0.01$ rent
-units): the rent is destroyed, not defended. The public-information attacker stays within $0.05$ of the
-one that reads the table. Forgetting old observations makes it \emph{worse}, by $0.01$--$0.06$, because
+\item \textbf{Re-learning under attack} (30 cartels). While it learns, the cartel explores and quotes
+tighter, so an attacker that keeps re-solving earns $0.46$--$0.65$ rent units instead of $1.11$. But the
+cartel itself earns at or slightly below the competitive profit the whole time ($-0.10$ to $-0.03$ rent
+units): the rent is destroyed, not defended. The public-information attacker stays within $0.07$ of the
+one that reads the table. Forgetting old observations makes it \emph{worse}, by up to $0.06$, because
 the table drifts slowly. Only an attacker that never re-solves leaves the cartel some rent
 ($0.05$--$0.13$).
-\item \textbf{Taking turns} (the \emph{double oracle}, a simple form of the PSRO of Part~IV; 12
-cartels). The cartel re-learns against the attacker, then the attacker re-solves, six times. Every
-round the cartel's loss to the fresh attacker is its whole rent plus $0.16$. Its rent drops from $0.86$
-to $0.78$ after the first round and then wanders between $0.67$ and $0.78$. Re-learning protects only
-against attackers it has already seen (the previous one falls from $1.14$ to $0.51$--$0.68$), and
+\item \textbf{Taking turns} (the \emph{double oracle}, a simple form of the PSRO of Part~IV; 30
+cartels). The cartel re-learns against the attacker, then the attacker re-solves, twelve times. Every
+round the cartel's loss to the fresh attacker is its whole rent plus $0.15$--$0.16$. Its rent drops from
+$0.85$ to $0.79$ after the first round and then wanders between $0.63$ and $0.79$. Re-learning protects
+only against attackers it has already seen (the previous one falls from $1.15$ to $0.53$--$0.75$), and
 learning against a mix of all past attackers does no better.
 \end{enumerate}
 \begin{intuition}
@@ -829,9 +830,10 @@ Every defence becomes one point on a chart: across, the makers' profit when nobo
 profit under the worst attacker. Up and to the right is better. Makers' own levers mostly fail:
 requoting less often costs everything against simple attackers, and randomising the quote costs profit
 and buys nothing. The one that helps both axes is refusing to quote inside the break-even of the
-identity-based toxicity forecast, and only where the toxic spells bite. The strongest attackers
-(exact best response, public-information attacker) are coded into this comparison; their full run is
-step 5 of \texttt{slurm/workshop2.sh}. The figure is \texttt{results/fig\_frontier.png}.
+identity-based toxicity forecast, and only where the toxic spells bite. Against the strongest attackers
+(exact best response, public-information attacker; 20 cartels) no defence keeps the rent: holding
+quotes for 2--5 periods keeps up to $0.14$ against the exact best response and every other defence at
+most $0.03$. The figure is \texttt{results/fig\_frontier.png}.
 
 \subsection{What the data said, eight weeks later}
 \begin{enumerate}
@@ -851,15 +853,28 @@ $-0.7$). A wallet's label stays useful for at least ten days. An earlier cut of 
 $1.9$--$3.6$ times; it picked the ten makers on a window that included the days being scored, which
 flatters the number, so we now report the stricter one.
 \item \textbf{In stress, someone else pays.} During the selling of October 29 the gap disappeared for five
-hours on the asset being sold, because one wallet that ignored identities, among the ten largest at the
-time, absorbed the flow: the
+hours on the asset being sold, because one wallet among the ten largest at the time kept its quotes up
+and absorbed the flow: the
 queue model's fringe, on the real book.
+\item \textbf{How they do it: they step aside before the trade, not after.} Fills only show who traded.
+The order-level archive for December 2025 has every order and every cancellation, so we can watch the
+makers' quotes around each trade. Picture a toxic wallet about to buy. In the second \emph{before} it
+trades, when nobody can know who is about to trade, the ten largest makers have already cancelled
+$45$--$63\%$ of the sell quotes it is about to hit; before a benign wallet's trade they cancel
+$17$--$30\%$. In the second \emph{after} its first trade, when its address is public, they cancel no
+more than after a benign wallet's trade. So they are not reading the wallet. They see the same early
+price signal the toxic trader is acting on and get out of the way first, and the toxic trader takes
+what is left. Only during a toxic wallet's burst on BTC (several trades within seconds) do they cancel
+more after its trade, and there a lasting price move cannot be told apart from a reaction to the wallet.
 \end{enumerate}
 \begin{warning}
-\textbf{These are patterns, not proof of cause.} Taking less toxic flow is not the same as choosing to
-avoid it: a maker that is simply faster is picked off less, and that leaves the same pattern in the
-fills. The top makers might also be reacting to a faster price feed from another exchange. The December order-level archive (every order and cancellation, to the
-millisecond) is how we plan to test it properly.
+\textbf{What this shows and what it does not.} The gap in fills is real out of sample, but it is mostly
+speed, not identity. Looking only at fills after which the price did not move for a second, where being
+faster cannot help, the gap disappears on BTC, shrinks to about a third on ETH, and keeps about two
+thirds of its size on SOL and HYPE. The cancellations then show the largest makers pulling quotes before
+the toxic trade on BTC, ETH and SOL alike. The cancellation month is a year before our own recording, the
+wallet types there are scored against a price estimated from trades, and we do not know what signal the
+makers anticipate (a faster feed from another exchange, or the order flow itself).
 \end{warning}
 
 \subsection{The visual demo: how to read the screen}
@@ -880,10 +895,10 @@ Pick a second run under ``Compare with'' to see two side by side with the same l
 \begin{itemize}
 \item \textbf{Final}: the public-information attacker (60 cartels), the exact best response (60 cartels),
 the identity mechanism, the four-week data result.
-\item \textbf{Laptop size}: re-learning (15 cartels) and taking turns (12 cartels), two-maker cartels
-only. The full-size versions are scripted for the cluster (\texttt{slurm/workshop2.sh}).
-\item \textbf{Preliminary}: the queue attacks and the request allowance (3 seeds), the frontier with the
-strongest attackers (not yet run).
+\item \textbf{Two-maker cartels only}: re-learning and taking turns were run at full size on the
+cluster in December (30 cartels, twelve rounds) and gave the same picture as the first small runs.
+\item \textbf{Exploratory}: the queue attacks, the request allowance and the frontier with the
+strongest attackers are now run on ten seeds and 20 cartels, but they are side results.
 \item \textbf{Stylised throughout}: the learners are small tables, the takers follow fixed rules, and
 there is one venue. The paper's limitations section lists all of this.
 \end{itemize}
@@ -996,7 +1011,9 @@ state is what it has seen, $(n,h)$ = trips made and hits taken. For a maker deci
 a wallet, a public wallet's record (fills and toxic fills) is exactly such a belief. The lecture adds a
 warning that becomes our next empirical question: feedback is \emph{selective}. A maker that stops trading
 with a wallet stops learning about it, so a wallet that has turned harmless can stay avoided for ever (the
-\emph{trap}, slide 37). The December order-level archive can test whether makers ever come back.
+\emph{trap}, slide 37). The order-level archive suggests real makers do not do this at all: they step aside
+before a toxic trade, not after seeing who traded (Part~XI). The trap is therefore a question about our
+model's identity entrant, not about the makers in the data.
 
 %==================================================================
 \section{Part XIII: The Ordinary Trader --- What Is Optimal for Someone Who Knows Nothing? (added November 18)}\label{sec:retail}
@@ -1058,8 +1075,8 @@ gives it up in $77\%$ of years, the lecture's trap.
 \subsection{A limit order instead}
 Posting a limit order and waiting makes the ordinary person a maker, but an identity-blind one: the
 \emph{fringe} of the queue game (Part~XI). When professional makers choose their fills by wallet, that
-order is left with the toxic ones and earns $-0.025$ per period instead of $+0.020$ when nobody selects.
-A tight request allowance turns it to $+0.030$ (three seeds, preliminary).
+order is left with the toxic ones and earns $-0.02$ per period instead of $+0.02$ when nobody selects.
+A tight request allowance turns it to $+0.04$ (ten seeds, at the break-even quote).
 
 \subsection{In the demo}
 The five ``Betting savings'' runs in \texttt{demo/index.html} replay one year each, all with the same luck.
@@ -1098,9 +1115,9 @@ the competitive profit on our price grid is a little below zero.
 Hyperliquid recording. When we quote a model number, we have checked it against the simulator.
 \item[Ranges] ``$1.08$--$1.21$'' means the lowest and highest value across the groups we ran (usually the
 three toxicity levels, or the four coins), not a confidence interval.
-\item[Status] \emph{Final}: the full set of cartels or the full data window. \emph{Laptop size}: fewer
-cartels, a full run is scripted for the cluster. \emph{Stylised}: a deliberately simple model, read for
-the mechanism and not for the numbers.
+\item[Status] \emph{Final}: the full set of cartels or the full data window. \emph{Out of sample}: the
+choices are made on earlier data and scored on later data. \emph{One month}: a test on a single month of
+data. \emph{Stylised}: a deliberately simple model, read for the mechanism and not for the numbers.
 \end{description}
 
 \paragraph{The assumptions, numbered.} Every result below says which of these it needs.
@@ -1113,7 +1130,7 @@ A3 & The true value is redrawn every period: no inventory risk, no price discove
 A4 & The attacker's own fills do not change the flow of takers. \\
 A5 & Informed trading comes in spells (two hidden regimes), and a trade's outcome becomes public after a fixed delay. \\
 A6 & One exchange, a grid of 24 prices, every quote public. \\
-A7 & In the data we see fills with both wallets, not orders or cancellations; a wallet's type comes from the losses it caused earlier. \\
+A7 & In the data we see fills with both wallets (October to December 2026) and every order and cancellation for one month (December 2025); a wallet's type comes from the losses it caused earlier. \\
 A8 & The ordinary trader bets once a day on a one-period move and learns at once whether she was right. \\
 \bottomrule
 \end{tabular}
@@ -1204,7 +1221,7 @@ much, but the cartel earns no rent either.
 \begin{howtoread}
 The horizontal axis is time, in episodes; the cartel learns until the dotted line and is frozen after it.
 \emph{Left:} what each attacker earns. While the cartel learns, every attacker earns about half
-($0.45$--$0.64$); after the freeze, the ones that keep re-solving jump back to the full take ($1.13$).
+($0.46$--$0.65$); after the freeze, the ones that keep re-solving jump back to the full take ($1.11$).
 \emph{Middle:} the cartel's own profit above the competitive level: at or below zero while it learns.
 \emph{Right:} how much of the cartel's current table the public attacker gets right.
 \end{howtoread}
@@ -1212,14 +1229,16 @@ The horizontal axis is time, in episodes; the cartel learns until the dotted lin
 \textbf{Why it happens.} A learning cartel explores, so it quotes tighter, which leaves less to take; but
 the same exploration destroys its own rent. In the course's language, a cartel that responds to the
 attacker's policy is no longer part of the environment but a player, so the problem is a game.
-Alternating the two sides for six rounds (a double oracle) gave the same picture in every round: the
-cartel's loss to a freshly solved attacker was its whole rent plus $0.16$.
+Alternating the two sides for twelve rounds (a double oracle) gave the same picture in every round: the
+cartel's loss to a freshly solved attacker was its whole rent plus $0.15$--$0.16$.
 
 \begin{grounding}
 \textbf{Course:} an opponent that responds is a player (Lecture~15); best-response dynamics, PSRO and
 the double oracle. \textbf{Assumes:} A1 with learning switched back on (3000 episodes), A2, A3.
-\textbf{Evidence:} 15 cartels (re-learning) and 12 cartels (six double-oracle rounds), two makers each.
-Laptop size; the full run is step~1--2 of \texttt{slurm/workshop2.sh}.
+\textbf{Evidence:} 30 two-maker cartels, ten per toxicity level, for re-learning and for twelve
+double-oracle rounds (on the cluster, December 2026). The cartel earns $-0.10$ to $-0.03$ relative to the
+competitive profit while it learns. The first small runs (15 and 12 cartels) gave the same numbers to
+within $0.03$.
 \end{grounding}
 \begin{warning}
 \textbf{It is not an equilibrium.} We ran the simplest version of the game. ``Learning does not bring the
@@ -1267,10 +1286,13 @@ wallets (vertical). The downward slope is the result: rank correlations $-0.50$ 
 coins, over $159$--$383$ makers each.
 \end{howtoread}
 
-\textbf{Why it happens}, as far as the data can tell. Makers who take less toxic flow lose less, so they
+\textbf{Why it happens}, as far as fills can tell. Makers who take less toxic flow lose less, so they
 do better; and the ones that did better before keep taking less toxic flow after. That is what selecting
 on wallet history would produce. It is also what being faster would produce, which is why the claim says
-``take less'', not ``avoid''.
+``take less'', not ``avoid''. Two tests tell the two apart. The first stays with fills: on fills after
+which the price did not move for a second, being faster cannot help, and there the gap disappears on BTC
+(ratio $1.04$), shrinks to a third on ETH ($1.09$), and keeps about two thirds on SOL ($1.44$) and HYPE
+($1.13$). The second needs orders and cancellations, and is Result~4c.
 
 \begin{grounding}
 \textbf{Course:} adverse selection (Glosten--Milgrom); a wallet's record as a belief state.
@@ -1282,6 +1304,57 @@ two standard errors in 15 of 16 coin-weeks; a wallet's label stays useful for at
 window that included the days being scored. Fixing the choice in advance is the honest test, and the
 effect is smaller but holds. Also: the ten largest makers roughly break even (they lose on HYPE); they
 beat everyone else by $0.6$--$1.3$ basis points, they do not get rich.
+\end{warning}
+
+%------------------------------------------------------------------
+\subsection{Result 4c: they get there by pulling quotes before the toxic trade, not by reacting to the wallet}
+\textbf{The claim.} In the second before a toxic wallet trades, the largest makers have already cancelled
+most of the quotes it is about to hit; after its first trade they do not cancel more. The gap of
+Result~4b is anticipation of a price signal (speed), not a reaction to who is trading.
+
+\begin{center}\includegraphics[width=\textwidth]{fig_cancels.pdf}\end{center}
+\begin{howtoread}
+The data are a different source from Result~4b: an archive with every order, cancellation and fill on BTC,
+ETH and SOL in December 2025. Takers are typed and the ten largest makers chosen on December~1--14, and
+trades are scored on December~15--31; the fill gap is there in this month too. For each trade by a benign
+or toxic taker, the \emph{at-risk} quotes are the resting orders within 2 basis points of the price it
+reached, on the side it hit. Each bar is a difference: the share of at-risk quotes cancelled around a
+toxic taker's trade minus the same share around a benign taker's; blue for the ten largest makers, grey
+for everyone else. Under each coin: how many toxic and benign trades were scored.
+\emph{Left:} \emph{isolated} trades (the wallet has not traded for a minute, and no toxic wallet has
+traded for 5 seconds), cancellations in the second \emph{before} the trade. The bars are large: the ten
+largest cancel $45/63/59\%$ of the quotes about to be hit before a toxic trade on BTC/ETH/SOL, against
+$21/17/30\%$ before a benign one. \emph{Middle:} the same trades, the second \emph{after}: the blue bars are
+at zero. \emph{Right:} trades during a toxic wallet's burst (it traded in the last 5 seconds), the second
+after: more cancelling on BTC only.
+\end{howtoread}
+
+\textbf{Why it happens.} Before an isolated trade nobody can know which wallet is about to trade, and no
+toxic wallet has been on the tape for 5 seconds, so the left panel cannot be a reaction to identity. What
+the makers react to is something they share with the toxic taker: an early sign that the price is about
+to move (a faster feed from another exchange, or the order flow itself; the data do not say which). The
+makers see it, pull the quotes on the side about to be hit, and the toxic taker takes what is left. Two
+details support this reading. It is one-sided: on the other side of the book the same second shows little or
+no excess ($+0.04/-0.03/-0.08$). And it happens between one and a quarter of a second before the trade, not at the last moment.
+Once the toxic wallet has traded and its address is public, the largest makers do not cancel more (middle
+panel), which is what a maker reading wallets would do. Only on BTC, during a burst, do they cancel more
+after the trade (right panel); there the wallet's earlier trade is already on the tape, so a lasting price
+move and a reaction to the wallet cannot be told apart. That is the spell mechanism of Result~4a, the one
+place an identity effect could hide.
+
+\begin{grounding}
+\textbf{Course:} adverse selection; information sets (what is public before and after a trade); the
+belief state $(n,h)$ of Lecture~15 is what an identity-reading maker would act on, and the data say these
+makers act on something earlier. \textbf{Assumes:} A7. \textbf{Evidence:} $31$--$40$ thousand toxic and
+$11$--$17$ thousand benign isolated trades per coin; the before-differences are $0.24$--$0.46$ with
+standard errors at most $0.006$; the after-differences are $-0.05$ to $+0.01$. Status: one month.
+\end{grounding}
+\begin{warning}
+\textbf{What it does not say.} It does not say identity is worthless: in the model it pays through spells
+and delays (Result~4a), and BTC bursts are left open. And it has limits: one month, a year before our own
+recording; wallet types are scored against a price estimated from trades, since the archive has no book
+stream; the at-risk quotes are chosen around a price known only after the trade; and ``toxic takers are
+the wallets that trade just after liquidity is pulled'' is the same finding seen from the other side.
 \end{warning}
 
 %------------------------------------------------------------------
@@ -1324,9 +1397,10 @@ costs if you have no edge, and caution can make you give up a real one ($77\%$ o
 \midrule
 1 & Planning takes the whole rent & $1.15$ vs $0.50$ & A1--A4, A6 & final \\
 2 & The reaction is on the public book & 1000 probing periods; 4--28 cells & A1, A6 & final \\
-3 & Learning cuts the take, not the loss & $0.45$--$0.64$; cartel at Nash & A1--A3 & laptop size \\
+3 & Learning cuts the take, not the loss & $0.46$--$0.65$; cartel at Nash & A1--A3 & final \\
 4a & Identity pays through spells and delay & up to $+0.16$ & A1, A2, A5 & final \\
 4b & Makers take less toxic flow & $1.2$--$2.0\times$, out of sample & A7 & out of sample \\
+4c & \ldots by pulling quotes before the toxic trade, not by reading the wallet & 45--63\% vs 17--30\% cancelled the second before & A7 & one month \\
 5 & The least-informed trader pays & ruin $74\%$ vs $0.3$--$3.8\%$ & A1--A3, A8 & stylised \\
 \bottomrule
 \end{tabular}
@@ -1414,7 +1488,8 @@ a planning problem. Randomness only slows down reading the table; it does not re
 learning destroyed the rent rather than defending it.
 \item[Punish only the entrant] Impossible with one common price: a price war hits everyone at the best
 quote. With public wallets and a queue it becomes possible to refuse a particular counterparty, which is
-the selection mechanism of Result~4b. That is a different game, and a natural next question.
+the selection mechanism of Result~4a. That is a different game, and a natural next question; Result~4c
+suggests the real makers do not play it.
 \end{description}
 
 \subsection{What it would take to turn this into a result}

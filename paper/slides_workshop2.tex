@@ -17,7 +17,7 @@
   \setbeamertemplate{note page}[plain]
   \setbeamerfont{note page}{size=\small}
 \fi
-\graphicspath{{../results/}{../results/live_2026_10/}}
+\graphicspath{{../results/}{../results/live_2026_10/}{../results/zenodo_2025_12/}}
 \definecolor{ink}{HTML}{0b0b0b}
 \definecolor{muted}{HTML}{52514e}
 \definecolor{navy}{HTML}{0d366b}
@@ -83,7 +83,7 @@
 1 & Against a learned cartel the attacker's problem is planning; planning takes the whole rent, the one-tick undercut rule half of it. & 1.15 vs 0.50 rent units & final \\
 2 & The cartel's reaction can be read off the public book. & 1000 probing periods & final \\
 3 & A cartel that keeps learning cuts the attacker's take but does not get its rent back. & 0.46--0.65; cartel at Nash & final (30 cartels) \\
-4 & Public identity pays through spells of informed trading plus delayed outcomes; on Hyperliquid makers take less flow from previously toxic wallets. & 1.2--2.0$\times$ out of sample & final (simulator); out of sample (data) \\
+4 & Public identity pays in the simulator through spells of informed trading plus delayed outcomes. On Hyperliquid the largest makers take less flow from previously toxic wallets, but by pulling quotes before the toxic trade, not by reacting to the wallet. & 1.2--2.0$\times$ out of sample; quotes pulled 0.25--1\,s ahead & final (simulator); out of sample, one month of orders (data) \\
 5 & The least-informed trader pays for both the cartel and its attacker; updating on one's own record protects savings. & ruin 74\% vs 0.3--3.8\% & stylised \\
 \bottomrule
 \end{tabular}
@@ -126,7 +126,7 @@ A3 & The value is redrawn each period: no inventory risk, no price discovery & 1
 A4 & The attacker's fills do not change the taker flow & 1, 2 \\
 A5 & Informed trading comes in spells (two regimes); outcomes are public after a fixed lag & 4 \\
 A6 & One exchange; 24-tick price grid; all quotes public & 1--3 \\
-A7 & Data: we see fills with both wallets, not orders or cancels; wallet types from earlier markouts & 4 \\
+A7 & Data: fills with both wallets (Oct--Dec 2026); every order and cancel for one month (Dec 2025); wallet types from earlier markouts & 4 \\
 A8 & Ordinary trader: one bet a day on a one-period move, sees at once whether she was right & 5 \\
 \bottomrule
 \end{tabular}
@@ -194,7 +194,7 @@ Every answer of the cartel appears on the public book next to the quotes it answ
 \partlabel{30 two-maker cartels, ten per toxicity level}
 \centering\includegraphics[width=0.9\textwidth]{fig_relearn_attack.pdf}
 \ground{A cartel that responds to the policy is a player, not part of $P$ (Lecture 15); PSRO / double oracle}{A1 with learning switched back on for 3000 episodes; A2, A3}{attacker 0.46--0.65 while the cartel learns (1.11 frozen); cartel $-0.10$ to $-0.03$ relative to Nash; twelve alternating rounds: loss = rent + 0.15--0.16 every round}
-\note{We do not claim an equilibrium of the game. Full-size run is scripted for the cluster.}
+\note{We do not claim an equilibrium of the game. Full size on the cluster (30 cartels, twelve rounds); the first small runs gave the same picture to within 0.03.}
 \end{frame}
 
 \begin{frame}{4a. Identity pays through spells and delayed outcomes, not repeat wallets}
@@ -213,8 +213,16 @@ Every answer of the cartel appears on the public book next to the quotes it answ
 \begin{frame}{4b. On Hyperliquid, makers take 1.2--2.0$\times$ less flow from previously toxic wallets}
 \partlabel{Data: makers and labels fixed before Nov 3, scored Nov 3 -- Dec 1}
 \centering\includegraphics[width=0.95\textwidth]{fig_fixedset.pdf}
-\ground{Adverse selection (Glosten--Milgrom); a wallet's record as a belief state}{A7: fills, not cancels; wallet types from earlier markouts}{41M prints; gap $>2$ SE in 15 of 16 coin-weeks; rank correlation $-0.50$ to $-0.71$ across 159--383 makers; labels useful for 10 days}
-\note{The earlier 1.9--3.6x chose the top ten on a window that included the scored days. Taking less toxic flow is not proof of choosing: a faster maker is picked off less and looks the same. Speed test: on fills with no price move in the next second the gap is $+0.005\pm0.003$ on BTC (not significant, 1.04x), $+0.014\pm0.004$ on ETH (1.09x), $+0.027\pm0.005$ on HYPE (1.13x), $+0.114\pm0.009$ on SOL (1.44x). So speed can account for nearly all of the BTC gap and about two thirds of the ETH gap, and for about a third on SOL and HYPE. The rest needs the order-level archive.}
+\ground{Adverse selection (Glosten--Milgrom); a wallet's record as a belief state}{A7: fills with both wallets; wallet types from earlier markouts}{41M prints; gap $>2$ SE in 15 of 16 coin-weeks; rank correlation $-0.50$ to $-0.71$ across 159--383 makers; labels useful for 10 days}
+\note{The earlier 1.9--3.6x chose the top ten on a window that included the scored days. Taking less toxic flow is not proof of choosing: a faster maker is picked off less and looks the same. Speed test: on fills with no price move in the next second the gap is $+0.005\pm0.003$ on BTC (not significant, 1.04x), $+0.014\pm0.004$ on ETH (1.09x), $+0.027\pm0.005$ on HYPE (1.13x), $+0.114\pm0.009$ on SOL (1.44x). So speed can account for nearly all of the BTC gap and about two thirds of the ETH gap, and for about a third on SOL and HYPE. The next slide asks how they do it, with every order and cancel.}
+\end{frame}
+
+\begin{frame}{4c. They do it by pulling quotes before the toxic trade, not by reacting to the wallet}
+\partlabel{Data: every order and cancel, December 2025 (BTC, ETH, SOL)}
+\centering\includegraphics[width=0.91\textwidth]{fig_cancels.pdf}\par\vspace{2pt}
+{\small The gap is made before the wallet is on the tape: anticipation of a price signal (speed), not identity.\par}
+\ground{Adverse selection; information sets: what is public before and after a trade}{A7: one month of orders, a year before our recording; wallet types from a trade-based mid}{second before a toxic trade: top ten cancel 45--63\% of at-risk quotes (17--30\% before a benign one); after: $-0.05$ to $+0.01$}
+\note{No maker can know which wallet is about to trade, and in these events no toxic wallet has traded for 5 s, so the left panel is not a reaction to identity. It is one-sided: the other side of the book shows no excess. In the last 0.25 s before the trade the difference is small, so the pulling happens 0.25 to 1 s ahead. After a toxic wallet's first trade the top ten do not cancel more; the rest cancel less. During a burst (the wallet traded in the last 5 s) the top ten cancel more on BTC only, and there a persisting price signal cannot be separated from a reaction to the wallet. Limits: one month; the at-risk set is defined around the trade's worst price, known only afterwards; toxic takers may simply be the wallets that trade just after liquidity is pulled, which is the same statement seen from the other side.}
 \end{frame}
 
 \begin{frame}{5. The least-informed trader pays; updating protects savings}
@@ -234,10 +242,10 @@ Every answer of the cartel appears on the public book next to the quotes it answ
 \begin{itemize}\setlength{\itemsep}{5pt}
 \item \textbf{Not} that real makers are tabular learners, or that Hyperliquid has a cartel (A1).
 \item \textbf{Not} an equilibrium of the learning game: result 3 is the simplest version of the game (two-maker cartels, one re-learning schedule).
-\item \textbf{Not} that makers choose their counterparties: fills show who traded, not who cancelled (A7). A faster maker is picked off less and looks the same.
-\item \textbf{Not} causal on the data: on fills with no price move in the next second the gap is 1.0--1.4$\times$ (gone on BTC, significant on ETH, SOL, HYPE). Speed explains most of it on BTC and ETH.
+\item \textbf{Not} that real makers use wallet identity: they pull quotes before a toxic trade and do not react to a toxic wallet's first trade. Only BTC bursts leave room for it.
+\item \textbf{Not} the same months: orders and cancels are from December 2025, a year before our recording (the fill gap is present in both). Wallet types rest on markouts against a mid estimated from trades.
 \item \textbf{Not} investment advice: result 5 is a stylised model.
-\item \textbf{Preliminary, not claimed:} the queue game, the request allowance, the defence frontier (backup).
+\item \textbf{Side results, not claimed:} the queue game, the request allowance, the defence frontier (backup).
 \end{itemize}
 \note{Say this slide in full: it is what the grounding does not cover.}
 \end{frame}
@@ -251,8 +259,9 @@ Every answer of the cartel appears on the public book next to the quotes it answ
 \midrule
 Result 3 with three-maker cartels and other re-learning schedules & result 3 beyond two makers \\
 Public attacker against noisy, larger and neural cartels & result 2 beyond A1 \\
-Order-level archive: cancellations around toxic wallets & result 4b: choosing vs being picked off (A7) \\
-Quiet-fill test on the fixed maker set & result 4b against the faster-feed explanation \\
+BTC bursts: separate a persisting price signal from a reaction to the wallet & 4c: the one place identity could matter \\
+Cancellations on a second month, with a mid from the book & 4c beyond one month and a trade-based mid \\
+Simulator makers that anticipate a common signal next to makers that read identity & 4a against 4c: which channel the model predicts \\
 \bottomrule
 \end{tabular}
 \vspace{8pt}
@@ -357,12 +366,12 @@ patient, $\delta=0.99$ & $-5.6$ & 3.8\% & 71\% \\
 \end{frame}
 
 \begin{frame}{Backup: also explored, not claimed here}
-\partlabel{Preliminary; in the repository}
+\partlabel{Side results; in the repository}
 \small
 \begin{itemize}\setlength{\itemsep}{5pt}
 \item \textbf{One-tick books (queue game).} Makers only choose to keep an order standing or not. Steering the incumbents gained nothing ($-0.001\pm0.004$ per period, 10 seeds).
 \item \textbf{Request allowance.} A cap on order placements removed the identity selector's edge ($+0.06$ unconstrained, $-0.03\pm0.01$ at one placement per 100 periods; 10 seeds).
-\item \textbf{Defences on one frontier.} Maker and exchange rules against the strongest attackers; full run on the cluster.
+\item \textbf{Defences on one frontier.} No maker defence keeps the rent against the planning attackers; holding quotes for 2--5 periods keeps 0.05--0.14 against the exact best response and is the worst defence against the undercut rule (20 cartels).
 \end{itemize}
 \vspace{4pt}
 Details: \texttt{results/REPLICATION\_NOTES.md}.

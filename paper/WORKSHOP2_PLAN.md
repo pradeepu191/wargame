@@ -51,10 +51,11 @@ those two files is still in PR #1 and in git history; all of the underlying work
    ```
    Then tell Claude "refresh the numbers": it updates the report, slides and paper from the new CSVs.
    Step 5 of that script also replaces the strong-attacker defence run that died on the laptop.
-4. **December order-level archive** (whoever has the raw data; it is not on the laptop). Download
-   instructions are in `data/README.md` section B. No analysis script exists yet for the order-status
-   stream; the question for it is in the report (plan item 2): do makers that avoid a wallet return to it
-   when it turns benign? Claude can write the script, but it can only be tested where the data is.
+4. **December order-level archive.** Done by Deepu on Dec 8 (`analysis/cancels.py`, job 6414046;
+   `results/zenodo_2025_12/cancels.csv`, figure `fig_cancels`). The largest makers pull quotes in the
+   second before a toxic trade and do not react to a toxic wallet's first trade: the fill gap is
+   speed, not identity. Open on the same data: BTC bursts (price signal or reaction to the wallet?),
+   a second month, and how makers re-quote after being undercut (Part XV of the results companion).
 5. **Decide, with Deepu, before the repository goes public:** a licence (`LICENSE`), a citation file
    (`CITATION.cff`) and a Zenodo archive with a DOI at submission.
 6. **Send Claude the Workshop 2 report template** if the course published one; the draft copies the

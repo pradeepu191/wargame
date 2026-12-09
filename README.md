@@ -47,6 +47,12 @@ Hyperliquid data (the open L4 archive and our own live recorder).
   fills alone do not show that they choose to. On fills with no price move in the next second
   (where speed cannot help) the gap is gone on BTC (1.04×), small on ETH (1.09×) and HYPE
   (1.13×), and large on SOL (1.44×).
+* How the gap is made (every order and cancel on BTC/ETH/SOL, December 2025;
+  `analysis/cancels.py`, `analysis/cancels_fig.py`): in the second before a toxic wallet trades,
+  when nothing about it is public, the ten largest makers cancel 45–63% of the quotes it is about to
+  hit, against 17–30% before a benign trade; after its first trade they do not cancel more. The gap
+  is anticipation of a price signal (speed), not a reaction to the wallet. Only during a toxic
+  wallet's burst on BTC do they cancel more after its trade.
 
 Paper: `paper/deliverable1.tex` (as submitted, Oct 6), `paper/deliverable1_revised.tex`
 (revised, no page limit, Oct 12). From-scratch explainer: `paper/companion.tex`.
@@ -204,5 +210,8 @@ tests/          pytest (38)
 - [ ] Visual demonstration: trace exporter + browser player with playback-rate control (talk, paper)
 - [ ] Public attacker vs re-learning cartels (forgetting window); PSRO to convergence with a learned entrant
 - [ ] Re-learning / identity-aware incumbents; steering attacker; inventory from `start_pos`
-- [ ] December L4 lifecycles: reaction functions, cancellation before toxic flow
+- [x] December L4 lifecycles: cancellation before toxic flow (quotes pulled 0.25–1 s ahead; no
+      reaction to a toxic wallet's first trade)
+- [ ] December L4: BTC bursts (price signal or reaction to the wallet?); a second month; how makers
+      re-quote after being undercut (soft, harsh or forgiving)
 - [ ] Defences and the profit–resilience frontier (RQ4); preprint by mid-December
