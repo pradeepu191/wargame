@@ -1,5 +1,18 @@
 # Workshop 2 and the preprint: feedback, status, next steps (Nov 15 2026)
 
+## Update, Dec 8: the course's Deliverable 3 guidelines
+
+The assignment (due Dec 9, talk Dec 10) asks for a report of up to 8 pages in eight named
+sections, a) setting and research questions, b) literature and current practice, c) game
+formulation, d) solution approach, e) learning and adaptation, f) contested conditions,
+g) resilient design, h) prototype, and a 12-minute talk that states the research question and
+the mathematical model, explains the solution approach, demonstrates the prototype and presents
+the findings.  `deliverable3.tex` and `slides_workshop2.tex` were rewritten to that structure
+on Dec 8 (the three-page Lecture 15 version is in git history at 0712845).  The slides are now
+ten main slides: questions, the game, how we solve it, results 1 to 3, the demo, identity,
+resilient design, findings and limits.  The grounding and assumption tables, 4a, 4b and the
+ordinary trader are backup slides.  Everything below this section predates that.
+
 ## READ THIS FIRST (Nov 18): what this branch is, and what you need to do
 
 ### Which branch is this?
@@ -24,7 +37,7 @@ those two files is still in PR #1 and in git history; all of the underlying work
 ### Your to-do list, in order
 
 1. **Read the drafts** (all in `paper/`): `deliverable3.pdf` (final report, sections a-h as the course asks, 8 pages plus references), `slides_workshop2.pdf`
-   (12-minute talk in 14 slides: questions, model, solution approach, results 1-6 with the demo after result 1; backups after), `arxiv_draft.pdf` (22 pages). Check that you can explain every slide; every term is
+   (12-minute talk, Deepu's plain-language version with the model's equations and a course-grounding line on each result slide; backups after), `arxiv_draft.pdf` (22 pages). Check that you can explain every slide; every term is
    defined in `paper/glossary.tex` (section G is the Lecture 15 vocabulary). Tell Claude what to change.
 2. **Rehearse the live demo.** Double-click `demo/index.html` (no server or internet needed).
    Space = play/pause, arrow keys = step, the slider sets the speed. Order used on the slides:

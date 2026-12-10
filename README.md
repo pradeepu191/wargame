@@ -10,7 +10,44 @@ public wallet identity worth to it? We study this in a Glosten–Milgrom simulat
 heterogeneous, regime-switching takers and a public identity-tagged tape, and on
 Hyperliquid data (the open L4 archive and our own live recorder).
 
-**State of the project (Oct 9 2026).** All four Workshop-1 items have results; see
+## Workshop 2 (Deliverable 3): what to open and what to run
+
+| Item | Where |
+|---|---|
+| Final report (sections a to h) | `paper/deliverable3.pdf` |
+| Slides | `paper/slides_workshop2.pdf` |
+| Prototype | this repository; the three commands below |
+| Findings log, with the command behind every number | `results/REPLICATION_NOTES.md` |
+
+**Run the prototype in a few minutes** (Python 3.11 or later):
+
+```bash
+pip install -e ".[dev]"
+python -m pytest -q                                   # 94 tests, 40 s to 4 min depending on the machine
+make smoke                                            # trains two Q-learning makers for 50 episodes
+python experiments/planning_view.py --dirs results/demo_cartel_a05 --simulate 20 --out /tmp/planning.csv
+```
+Then open `demo/index.html` in a browser (no server) to watch the same market period by period.
+
+**How to read the output.**
+* `make smoke` prints, per block of episodes, the makers' mean quote in ticks (`spread`), their
+  profit, and `delta`, the rent index (0 = Nash quote, 1 = monopoly quote). Fifty episodes is far
+  too few to learn a cartel; the full training is `make replicate` (hours).
+* `planning_view.py` attacks a trained two-maker cartel that ships with the repository
+  (`results/demo_cartel_a05`). It prints three tables by attacker policy: the attacker's profit
+  per period in **rent units** (1 = the cartel's whole monopoly rent), the quote the cartel is
+  held at, and the same policies played in the simulator. Expect about 0.4 for the one-tick
+  undercut rule, 1.1 for the myopic attacker and 1.1 to 1.2 for the optimal one: knowing the
+  cartel's reaction and planning ahead takes the whole rent.
+* In the replay, the dashed lines are the Nash and monopoly quotes, each dot is a taker's order
+  (filled if it traded, coloured by whether it was informed), and the lower panel is running
+  profit. Compare "Myopic entrant" with "Exact best response" side by side.
+
+Each result in the report has one script in `experiments/` or `analysis/` that writes a table to
+`results/`; `make figures` redraws every figure from those tables. The sections below give the
+commands by topic.
+
+**Findings up to Workshop 1 (Oct 2026).** All four Workshop-1 items have results; see
 `results/REPLICATION_NOTES.md` for the running findings log and
 `paper/deliverable1_revised.tex` for the revised proposal with results. In short:
 
@@ -54,8 +91,9 @@ Hyperliquid data (the open L4 archive and our own live recorder).
   is anticipation of a price signal (speed), not a reaction to the wallet. Only during a toxic
   wallet's burst on BTC do they cancel more after its trade.
 
-Paper: `paper/deliverable1.tex` (as submitted, Oct 6), `paper/deliverable1_revised.tex`
-(revised, no page limit, Oct 12). From-scratch explainer: `paper/companion.tex`.
+Documents in `paper/`: `deliverable3` (final report, Workshop 2), `slides_workshop2`,
+`deliverable2` and `slides_workshop1` (Workshop 1), `deliverable1` (proposal), `arxiv_draft`
+(preprint draft), `companion` (from-scratch explainer).
 
 ## Quick start
 
@@ -65,7 +103,7 @@ numpy/pandas/scipy and breaks packages compiled against NumPy 1.x (numba, numexp
 ```bash
 conda create -n wargame python=3.11 -y && conda activate wargame   # or: python -m venv .venv
 pip install -e ".[dev]"
-python -m pytest -q                       # 94 tests, about 1.5 min
+python -m pytest -q                       # 94 tests, 40 s to 4 min depending on the machine
 make smoke                                # 50-episode run, writes results/smoke_seed0/
 python experiments/sweep.py experiments/configs/replicate_cfl_exp.yaml \
     --set market.alpha=0.1,0.3,0.5 --set market.n_mm=2,3 --seeds 0-9 --jobs 8   # trains the incumbents (hours)
