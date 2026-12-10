@@ -1,0 +1,579 @@
+\documentclass[11pt]{article}
+% Talk companion: everything behind paper/slides_workshop2.pdf, slide by slide.
+% Build: pdflatex talk_companion.tex (twice). Needs slides_workshop2.pdf in the same folder.
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace}
+\setlist{itemsep=2pt,topsep=3pt}
+\setstretch{1.05}
+\setlength{\parskip}{3pt}
+
+% ---------- boxes (same family as companion.tex) ----------
+\newtcolorbox{intuition}{colback=green!5,colframe=green!40!black,fonttitle=\bfseries,title=Intuition,breakable}
+\newtcolorbox{say}{colback=blue!4,colframe=blue!45!black,fonttitle=\bfseries,title=What to say,breakable}
+\newtcolorbox{asked}{colback=yellow!6,colframe=orange!60!black,fonttitle=\bfseries,title=If you are asked,breakable}
+\newtcolorbox{careful}{colback=red!4,colframe=red!50!black,fonttitle=\bfseries,title=Careful,breakable}
+\newtcolorbox{numbers}{colback=gray!8,colframe=gray!60!black,fonttitle=\bfseries,title=The numbers and where they come from,breakable}
+\newtcolorbox{notation}{colback=yellow!6,colframe=orange!60!black,fonttitle=\bfseries,title=Notation decoded,breakable}
+
+\newcommand{\slide}[1]{\begin{center}\fcolorbox{gray!50}{white}{\includegraphics[page=#1,width=0.74\textwidth]{slides_workshop2.pdf}}\end{center}}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\Q}[1]{\par\smallskip\noindent\textbf{``#1''}\par}
+
+\title{\textbf{Talk Companion}\\[4pt]\large Everything behind the Workshop 2 slides, slide by slide,\\ with the intuition, the numbers and the questions to expect}
+\author{For Deepu and Miguel}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This is the companion for \file{paper/slides\_workshop2.pdf} (the 12-minute talk, 11 main slides and 17 backup slides). It goes through every slide in order. For each one it shows the slide, says what it claims, gives a talk track, explains the idea in plain words (the \emph{Intuition} boxes are the heart of it), lists where every number comes from, and prepares the questions we are likely to get. Part~III maps questions to backup slides, and Part~IV is a checklist for the day. Slide numbers below are the ones printed on the slides (the title is slide~0).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==================================================================
+\section{The talk in one minute}
+%==================================================================
+\textbf{The story.} Market makers are the shopkeepers of a financial market: they always post a price to buy and a price to sell, and live off the gap. Today they are learning algorithms, and learning algorithms settle on a gap far above the competitive one without ever talking to each other: a \emph{rent}. We ask three things. Can an attacker who joins the market take that rent, and what must it know? Does knowing \emph{who} is trading help? And can the makers or the exchange defend the system, and who pays? Our answers: an attacker that plans takes the whole rent; it only needs to watch the public book; makers that keep learning lose less but never get the rent back; trader identity helps in the model, but on the real exchange the big makers win by speed; no defence saves the rent, and the rules decide who pays, which in the end is the ordinary trader.
+
+\textbf{The one sentence to land} (last slide): \emph{a learned policy is a reaction function; a reaction function can be identified, and an identified one can be solved.}
+
+\subsection*{Timing plan (12 minutes plus 2 for questions)}
+\begin{center}\small
+\begin{tabular}{@{}rlrl@{}}
+\toprule
+slide & title & time & the one thing the audience must leave with \\
+\midrule
+1 & The setting & 1:00 & a high markup is either a rent or protection, and looks the same \\
+2 & Three questions & 0:40 & exploitability, information, design; a security game \\
+3 & The game & 1:20 & one round, the payoff curve, Nash 4 and monopoly 14 \\
+4 & How we solve it & 1:00 & frozen makers are a machine; the attacker solves an MDP \\
+5 & Result 1 & 1:00 & planning takes the whole rent; greed kills it \\
+6 & Live demo & 2:00 & the makers' price line falls under greed, stays up under planning \\
+7 & Result 2 & 0:50 & watching the public book is enough \\
+8 & Result 3 & 0:50 & learning under attack: less taken, rent still gone \\
+9 & Result 4 & 1:20 & identity helps in the model; real makers win by speed \\
+10 & Result 5 & 1:00 & no defence saves the rent; rules decide who pays \\
+11 & What we found & 0:50 & the reaction-function sentence \\
+\midrule
+& total & 11:50 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+A natural hand-off between the two of us is after the demo (slide 6): one presents the model and the attack, the other the information, design and conclusions.
+
+\subsection*{The words on the slides and in the report}
+The slides use plain words; the report uses the technical ones. They mean the same thing.
+\begin{center}\small
+\begin{tabular}{@{}p{3.6cm}p{3.6cm}p{7.6cm}@{}}
+\toprule
+\textbf{slide word} & \textbf{report word} & \textbf{meaning} \\
+\midrule
+markup & half-spread $h$ & how far a maker's buy and sell prices sit from the reference price (the \emph{mid}), in price steps (\emph{ticks}) \\
+Nash markup & competitive quote $h^C$ & the lowest markup that does not lose money; any higher one is undercut in a one-shot game \\
+monopoly markup & $h^M$ & what a single maker with no rivals would choose \\
+rent & rent & what the makers earn above the Nash profit \\
+``1 = the full monopoly rent'' & rent units & profit divided by (monopoly profit $-$ Nash profit) \\
+makers & incumbents, defenders, the cartel & the learning makers already in the market (``cartel'' implies no agreement) \\
+attacker & entrant & one more maker who joins a trained market \\
+ordinary / informed trader & uninformed / informed taker & trades for her own reasons / knows where the price is going \\
+greedy attacker & myopic policy & maximises today's profit only \\
+planning attacker & exact best response, optimal policy & solves the whole episode by backward induction \\
+``reads the makers' code'' & oracle & knows the makers' learned reaction exactly \\
+watching & probing & quoting at random to record how the makers answer \\
+add noise / change prices less often / never price below cost & randomise / hold / floor & the makers' three defences \\
+limit how often makers re-post & request allowance & a cap on how many orders a maker may place \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%==================================================================
+\section{Part I: the main slides}
+%==================================================================
+
+%------------------------------------------------------------------
+\subsection{Slide 0. Title}
+\slide{1}
+\begin{say}
+Introduce ourselves and the project in one line: \emph{we study what an attacker can take from market makers that learn, and who ends up paying.} The working title of the project, ``Rent or toxicity'', is the puzzle of the next slide.
+\end{say}
+
+%------------------------------------------------------------------
+\subsection{Slide 1. The setting: sellers that learn to keep prices high}
+\slide{2}
+\begin{say}
+\begin{itemize}
+\item Market makers always post a price to buy and a price to sell. The gap is their \textbf{markup}.
+\item They earn it from \textbf{ordinary traders}, who just want to trade, and \textbf{lose to informed traders}, who know where the price is going and only trade when the maker is wrong.
+\item Competition should push the markup down to the \textbf{Nash} level: just enough to cover the losses to informed traders.
+\item But makers today are learning algorithms, and learning algorithms end up \textbf{far above Nash, with no communication}. The extra profit is a \textbf{rent}.
+\item The puzzle: from outside, a high markup is either a rent you could take, or fair protection against informed traders. They look the same.
+\end{itemize}
+\end{say}
+\begin{intuition}
+Picture two petrol stations on the same road, each priced by a robot that learns from experience. Early on, whenever one robot cut its price, the other cut back and both earned less. The robots \emph{remember} that, so they learn to leave prices high. Nobody phoned anybody: the memory of price wars does the job. That is a cartel without an agreement.
+
+Our market adds a twist that petrol stations do not have: some customers know more than the seller. A maker who sells to someone who knows the price is about to jump loses money. So a high markup is partly insurance. That is why ``rent or toxicity?'' is a real question: an outsider who undercuts a high markup is either taking free money or walking into losses.
+\end{intuition}
+\begin{numbers}
+Two or three trained makers keep $78$--$86\%$ of the monopoly rent (rent index $C=0.83, 0.86, 0.78$ at toxicity $\alpha=0.1, 0.3, 0.5$, ten seeds), replicating Colliard, Foucault and Lovo. Source: \file{results/cfl\_exp2\_summary.csv}, report \S e.
+\end{numbers}
+\begin{asked}
+\Q{Is this real collusion?} No agreement and no communication; ``cartel'' is shorthand for learners that hold a high markup. We do not claim Hyperliquid's makers collude.
+\Q{Why do the learners stay high?} Each learner reacts to its own last markup and the best rival's. In $55$--$83\%$ of the situations they visit, undercutting would pay \emph{today}, and in $96$--$100\%$ of those the learner does not undercut: it has learned that undercutting starts a price war.
+\end{asked}
+
+%------------------------------------------------------------------
+\subsection{Slide 2. Three questions}
+\slide{3}
+\begin{say}
+\begin{itemize}
+\item We frame it as a \textbf{security game}: the defenders are the learning makers, the attacker is a maker who joins later, nature is the flow of traders, and the designer is the exchange.
+\item Three questions: \textbf{exploitability} (how much of the rent can an attacker take, what must it know, does more learning protect the makers?); \textbf{information} (every trade on our exchange shows who made it: does knowing \emph{who} is trading help?); \textbf{design} (what can the makers or the exchange change, and who ends up paying?).
+\item Our laboratory is Hyperliquid, where every order and trade is public.
+\end{itemize}
+\end{say}
+\begin{intuition}
+A security game has something valuable (here, the rent), someone protecting it, someone trying to take it, randomness nobody controls, and someone who sets the rules of the arena. On an exchange the arena's rules are concrete: what is visible, how orders at the same price are served, how many orders you may send. Hyperliquid is a natural laboratory because it publishes everything, including the account (the \emph{wallet}) behind every trade. Most exchanges hide that, so ``should traders be visible?'' is a real design choice.
+\end{intuition}
+\begin{careful}
+The talk numbers the questions differently from the report: talk question 1 (exploitability) is the report's RQ2, and talk question 2 (information) is the report's RQ1. The talk leads with the attack because it is the strongest result.
+\end{careful}
+
+%------------------------------------------------------------------
+\subsection{Slide 3. The game}
+\slide{4}
+\begin{say}
+\begin{itemize}
+\item One round: every maker picks a markup at the same time; one trader arrives, informed with probability $\alpha$; the maker with the lowest markup gets the trade. An episode is 100 rounds.
+\item Who knows what: makers see last round's markups; the attacker also sees every trade, with or without who made it.
+\item Read the curve (for $\alpha=0.3$): at very low markups informed traders eat the makers alive (negative profit). The \textbf{Nash} markup, 4, is the first one that breaks even. The \textbf{monopoly} markup, 14, is the top of the curve. The shaded area between them is \textbf{the rent}, and the learning makers end up near the top.
+\end{itemize}
+\end{say}
+\begin{notation}
+$\Pi(h;\alpha)=(1-\alpha)\,2x\,\bar\Phi(x/\sigma_L)-\alpha\,\mu\,e^{-x/\mu}$, with $x=h\theta$.
+\begin{itemize}
+\item $h$ is the markup in ticks and $\theta=0.5$ the tick size, so $x$ is the markup in price units.
+\item \emph{First term, gain from ordinary traders.} A fraction $1-\alpha$ of traders are ordinary. An ordinary trader has a private reason to trade, a valuation drawn around the mid with spread $\sigma_L=8$; she trades if it is further away than the markup, on either side. $\bar\Phi(x/\sigma_L)$ is the chance it is further than $x$ on one side, so $2\bar\Phi$ is the chance she trades at all, and each trade pays the maker $x$. Wider markup: each trade pays more, but fewer people trade.
+\item \emph{Second term, loss to informed traders.} The true value is the mid plus or minus a jump $d$ with mean $\mu=5$ (exponential). An informed trader trades only if the jump is bigger than the markup, and the maker loses the overshoot $d-x$. On average that overshoot is $\mu e^{-x/\mu}$: it shrinks fast as the markup widens.
+\item \emph{Nash markup} $h^C=\min\{h:\Pi\ge0\}$: above break-even a rival can quote one tick lower and take the whole trade, so in a one-shot game prices fall to break-even (the Bertrand logic on a price grid). \emph{Monopoly markup} $h^M=\arg\max_h\Pi$.
+\end{itemize}
+\end{notation}
+\begin{intuition}
+The curve is a tug of war. Very low markups lose to informed traders; very high ones scare away ordinary traders. In between there is a peak. Competition should pin the market at the left edge of the profitable region (Nash); learning makers end up near the peak. Everything between is money that exists only because the makers hold back: the rent.
+
+Why redraw the value every round? It makes every round the same game, so the Nash and monopoly markups are exact numbers rather than simulation estimates. Every result is then measured against them.
+\end{intuition}
+\begin{numbers}
+$(h^C,h^M)=(2,13), (4,14), (8,17)$ ticks at $\alpha=0.1, 0.3, 0.5$. At $\alpha=0.3$ the monopoly earns $1.38$ per round more than Nash: that is one ``rent unit''. Trained makers settle at $10.8$, $14.9$ and $17.4$ ticks. Source: \file{sim/benchmarks.py} (closed form), figure \file{results/fig\_talk\_payoff.pdf}.
+\end{numbers}
+\begin{asked}
+\Q{Why only one unit, and why are traders not strategic?} It keeps the Glosten--Milgrom benchmarks exact (assumption A2). Strategic traders are a different paper.
+\Q{What does the attacker want?} Its own profit ($\lambda=1$) in all main results. A damage-maximiser ($\lambda=0$) is in the report: it steers the makers \emph{below} break-even without trading, and they lose two to three times their rent.
+\Q{What exactly do makers see?} Their own last markup and the best rival's. That is all a learner conditions on, which matters on the next slide.
+\end{asked}
+
+%------------------------------------------------------------------
+\subsection{Slide 4. How we solve it}
+\slide{5}
+\begin{say}
+\begin{itemize}
+\item Step 1, \textbf{makers learn}: Q-learning on last round's markups; they settle near the monopoly markup.
+\item Step 2, \textbf{the attacker best-responds}: once trained and switched off (\emph{frozen}), the makers follow a fixed reaction function $g$. The attacker's problem is then an MDP: state $x$ = last round's markups, action $a$ = its own markup, next state $(g(x),a)$. It is solved \emph{exactly} by backward induction, the Bellman equation on the slide.
+\item Step 3, \textbf{both adapt}: the makers re-learn against the attacker, the attacker re-solves, twelve rounds (a double oracle).
+\item Takeaway: in the one-shot game an entrant earns 0.06. Everything above that exploits what the makers learned.
+\end{itemize}
+\end{say}
+\begin{intuition}
+Frozen makers are a vending machine: the same input always gives the same output. You do not need to outsmart a vending machine; you need to plan which buttons to press, in which order, to get the most out over 100 rounds. That is exactly what an MDP solver does. This is the lecture's point that an opponent who does not respond to your policy (the missile-defence example) is part of the transitions, not a player.
+
+The Bellman equation reads: the best you can do with $k$ rounds left from state $x$ is the best, over today's markup $a$, of today's profit $r(x,a)$ plus the best you can do with $k-1$ rounds left from the state your choice leads to, $(g(x),a)$. Work backwards from the last round and you have the exact optimal policy.
+
+Step 3 is the opposite case: makers that keep learning \emph{do} respond to the attacker, so they are players and the problem is a game. The double oracle is the simplest way to play it: each side best-responds to the other in turn.
+\end{intuition}
+\begin{notation}
+\textbf{Q-learning} (not on the slide). Each maker keeps a value $Q(s,a)$ for each state $s$ (own last markup, best rival's last markup) and markup $a$, and after each round updates $Q(s,a)\leftarrow Q(s,a)+\eta\,[r+\gamma\max_{a'}Q(s',a')-Q(s,a)]$ with $\gamma=0.95$, exploring at random with a probability that decays over 20{,}000 training episodes. It never needs a model of the market: it is \emph{model-free}. The attacker in step 2 is \emph{model-based}: it computes its plan from $r$ and $g$.
+
+\textbf{Stackelberg value 0.06.} If the attacker had to commit to one markup for good and the makers then played the one-shot game against it, the attacker would earn $0.06$ rent units. That is all the stage game offers.
+\end{notation}
+\begin{numbers}
+The state space is $24^3=13{,}824$ for two makers (each markup from 1 to 24 ticks), the horizon 100 rounds; computed and simulated values agree to $0.02$--$0.03$. Code: \file{experiments/best\_response.py} (backward induction), \file{experiments/psro.py} (double oracle).
+\end{numbers}
+\begin{asked}
+\Q{Why is last round's markups a valid state?} Because the learners condition on exactly their own last markup and the best rival's, last round's markups predict their next move as well as the whole history would.
+\Q{Why compute the best response instead of learning it?} The exact one is an upper bound with no learning error. Result 2 shows a learning attacker reaches it.
+\end{asked}
+
+%------------------------------------------------------------------
+\subsection{Slide 5. Result 1: an attacker that plans takes the whole rent}
+\slide{6}
+\begin{say}
+\begin{itemize}
+\item Three attackers against the same trained makers. The simple one copies the best price minus one step: it takes half, $0.50$.
+\item The greedy one knows the makers' policy but maximises today: $0.94$.
+\item The planner knows it and plans ahead: $1.15$, beyond the dashed line (what the makers earned before, $0.82$). It takes the whole rent.
+\item How: it undercuts by one step and keeps the makers' price high. It works on 60 of 60 trained groups.
+\item Knowing the policy doubles the take; planning ahead takes the rest.
+\end{itemize}
+\end{say}
+\begin{intuition}
+The greedy attacker is a pickpocket: it grabs the most it can today. The makers answer by cutting their price, and within three rounds the market is at 7--9 ticks. It killed the goose.
+
+The planner is a parasite that keeps its host alive. It gives up a sliver today ($1.20$ instead of $1.21$) so that the makers stay wide, at 16--22 ticks, and then sits one tick inside them every round. It undercuts the makers' \emph{reaction}, not their last price: it steers them into situations they never met while learning (86--99\% of rounds), where their learned answer happens to be ``quote even wider''.
+
+\emph{Why can the take exceed 1?} One rent unit is monopoly profit minus Nash profit. The planner earns close to the whole monopoly profit, which is slightly more than one rent unit because the unit subtracts the Nash profit.
+\end{intuition}
+\begin{numbers}
+By toxicity $\alpha=0.1/0.3/0.5$: undercut $0.53/0.48/0.46$, greedy $0.91/0.94/0.95$, planner $1.21/1.08/1.17$; in the simulator $0.50$, $0.94$, $1.15$. A discount of $0.5$ already gets $1.15$. 30 two-maker groups; 60 groups (two and three makers) for ``60 of 60''. Source: \file{results/planning\_view.csv}, \file{results/best\_response.csv}; backup slides 13 and 26.
+\end{numbers}
+\begin{asked}
+\Q{Isn't the planner just joining the cartel?} It free-rides on the cartel's restraint: it keeps them wide and takes the flow. The makers' own profit falls to about zero.
+\Q{Would real makers be this predictable?} That is assumption A1 (deterministic, table-based learners). We do not claim real makers are; testing noisy and neural makers is the next step.
+\end{asked}
+\begin{careful}
+The dashed line is the makers' profit before the attack (0.82), not 1.
+\end{careful}
+
+%------------------------------------------------------------------
+\subsection{Slide 6. Live demo}
+\slide{7}
+\begin{say}
+Two minutes. Open \file{demo/index.html} (it is already in the repository with its recordings, no server needed). Choose \textbf{``Myopic entrant (knows the cartel, plans one period)''} and, side by side, \textbf{``Exact best response''}. Play at 20--50 periods per second.
+\begin{itemize}
+\item Point at the dashed lines: the Nash and monopoly markups.
+\item Point at the makers' price line: under the greedy attacker it falls towards Nash within a few rounds; under the planner it stays up.
+\item Point at the running profit: the planner's line keeps climbing.
+\item Then switch to \textbf{``Attacker with public information only''}: it quotes at random first (the phase label says \emph{probe}), then plays like the planner.
+\end{itemize}
+Controls: space plays and pauses, arrow keys step, the slider sets 1--200 periods per second.
+\end{say}
+\begin{intuition}
+Same makers, same luck (same random seed), two attackers. The audience should see one attacker destroy the high price and the other preserve it. That picture is result 1.
+\end{intuition}
+\begin{asked}
+\Q{Is the demo the real model?} The page contains no model logic. It replays recordings of the real simulator, and a test pins the recorded profits to the experiment code (\file{tests/test\_trace.py}).
+\end{asked}
+\begin{careful}
+Only one fallback GIF exists (\file{results/demo/best\_response.gif}). If you want fallbacks for every scenario, run \file{python analysis/trace\_video.py -{}-all} before the talk. Have the demo open in a browser tab before you start.
+\end{careful}
+
+%------------------------------------------------------------------
+\subsection{Slide 7. Result 2: the attacker only needs to watch}
+\slide{8}
+\begin{say}
+\begin{itemize}
+\item The planner of result 1 read the makers' code. A real attacker cannot. It does not need to.
+\item Post random markups and \textbf{watch how the makers answer}; write the answers down: that is their reaction function; plan against it.
+\item With no watching it earns $0.16$; after 200 rounds, $1.11$; after 1000 rounds, $1.15$, the same as reading the code ($1.16$).
+\item Everything it needs is in the public record.
+\end{itemize}
+\end{say}
+\begin{intuition}
+The public book is a lab notebook of the makers' behaviour, written for free: every round shows each maker's new markup right next to the situation it was answering. Watching is just filling in a lookup table, ``in this situation, they did that''.
+
+You do not even need the whole table, only the cells your plan will visit: the optimal attack uses only 4--28 of the makers' 1{,}152 learned entries. For cells never seen, the attacker assumes the worst (the makers drop to Nash), so the plan never relies on a guess.
+
+Watching has a cost: random markups earn nothing. So there is a sweet spot, two to ten episodes. Compare: the makers trained for 20{,}000 episodes; the attacker learns enough about them in ten.
+\end{intuition}
+\begin{numbers}
+Two-maker groups, mean over the three toxicity levels; three makers give the same (1.10/1.07/1.14 after 200 rounds, 1.20/1.09/1.16 after 1000). 60 groups. 1000 rounds = 10 episodes. Source: \file{results/public\_attacker.csv}; backup slide 14.
+\end{numbers}
+\begin{asked}
+\Q{What if makers add randomness?} Randomising 30\% of the time leaves them $0.02$ of the rent against the planner (slide 10).
+\Q{Doesn't watching change the makers?} Not here: they are frozen. Result 3 lets them learn.
+\end{asked}
+\begin{careful}
+``1000 rounds of watching equals reading the code'' holds for frozen, table-based makers.
+\end{careful}
+
+%------------------------------------------------------------------
+\subsection{Slide 8. Result 3: makers that keep learning lose less, and still lose the rent}
+\slide{9}
+\begin{say}
+\begin{itemize}
+\item Now the makers keep learning while they are attacked, and the attacker re-solves on their current behaviour.
+\item The attacker's take \textbf{halves} ($0.46$--$0.65$ instead of $1.11$).
+\item But the makers do not get their rent back: they end at the \textbf{Nash profit} (slightly below it).
+\item When they stop learning, the attacker is back to $1.1$.
+\item Twelve rounds of each side best-responding give the same picture.
+\end{itemize}
+\end{say}
+\begin{intuition}
+Learning means exploring, and exploring makers try lower markups: they compete themselves down towards Nash. The attacker takes less because there is less left to take, not because the makers defend. It is a city that stops a burglar by burning its own house.
+
+The double oracle makes the same point from another angle. Each time the makers re-learn, they become safe against the attacker they just faced (the previous attacker's take falls from $1.15$ to $0.53$--$0.75$), but the next best response takes their whole rent plus $0.15$ again. Adversarial training makes them slightly less collusive (rent $0.85\to0.63$--$0.79$), not less exploitable.
+
+This is the lecture's ``an opponent that responds is a player'': once the makers react to the attacker, the attacker faces a game, not an MDP.
+\end{intuition}
+\begin{numbers}
+30 two-maker groups, 3000 episodes of re-learning. Makers $-0.10$ to $-0.03$ relative to Nash; the watching attacker stays within $0.07$ of the re-solving one; an attacker that never re-solves leaves the makers $0.05$--$0.13$. Source: \file{results/public\_attacker\_relearn.csv}, \file{results/psro.csv}; backup slide 15.
+\end{numbers}
+\begin{asked}
+\Q{Is this an equilibrium?} No, and we do not claim one. It is the simplest version of the learning game (two makers, one re-learning schedule); three makers and other schedules are next.
+\end{asked}
+
+%------------------------------------------------------------------
+\subsection{Slide 9. Result 4: does knowing who is trading help?}
+\slide{10}
+\begin{say}
+\begin{itemize}
+\item \textbf{In the model: yes.} Informed traders come in bursts, and you only learn whether a trade was informed later, when the price moves. A known informed trader's ID reveals the burst at once. Worth up to $+0.16$.
+\item \textbf{On the real exchange: it looks like speed.} The big makers do trade 1.2--2$\times$ less with traders who were informed before. But they pull their offers in the second \emph{before} such a trader arrives: 45--63\% of nearby offers, against 17--30\% before an ordinary one.
+\item Nobody can know who trades next. The big makers react to the same signal as the informed traders, and faster.
+\end{itemize}
+\end{say}
+\begin{intuition}
+\emph{The model: a smoke alarm versus seeing the fire.} Learning that a trade was informed (the price moved against you) is seeing the fire: certain, but late. A known informed wallet's trade is a smoke alarm: early. If you saw the fire immediately, the alarm would be worth little ($+0.03$ to $+0.06$). The longer the delay before outcomes are known, the more the alarm is worth, up to $+0.16$ when the delay matches the length of a burst. The obvious story, ``a toxic wallet will trade again'', is worth nothing: on Hyperliquid the same wallet trades twice in a row only 2--5\% of the time.
+
+\emph{The data: a shop that shutters its window before the robber arrives.} It cannot have recognised the robber: he has not come in yet. It must have heard the same commotion in the street that brought him. Pulling quotes \emph{before} an informed trade means makers and informed traders react to a common signal (usually a price move elsewhere), and the fast makers win the race.
+\end{intuition}
+\begin{numbers}
+\emph{Model:} Bayesian filter entrant with and without wallets, paired by seed; $+0.16\pm0.07$ at $\alpha=0.5$. Source: \file{results/cfl\_exp2\_identity\_marklag.csv}, backup slide 21.
+
+\emph{Fills (our recording, Oct 6 -- Dec 1, 2026, 41M trades):} the ten largest makers and the wallet labels fixed before Nov 3, scored after: $1.5/1.4/2.0/1.2\times$ on BTC/ETH/SOL/HYPE; gap above two standard errors in 15 of 16 coin-weeks. On fills with no price move in the next second (where speed cannot help) the gap is gone on BTC ($1.04\times$) and smaller elsewhere (ETH $1.09$, HYPE $1.13$, SOL $1.44$). Source: \file{results/live\_2026\_10/fixedset\_*.csv}; backup slide 22.
+
+\emph{Cancellations (every order and cancel, Dec 2025):} top ten makers, second before an informed trade vs an ordinary one: SOL 59 vs 30\%, ETH 63 vs 17\%, BTC 45 vs 21\%, in events where no informed trader had traded for 5 seconds. The pulling happens 0.25--1 s ahead. After the informed trader's first trade they do not cancel more. Source: \file{results/zenodo\_2025\_12/cancels.csv}; backup slide 16.
+\end{numbers}
+\begin{asked}
+\Q{So do makers never use wallets?} The one exception: during an informed wallet's burst on BTC they do cancel more after its trade (50 vs 33\%). That is where identity could hide.
+\Q{The months differ?} Yes: the order archive is December 2025, a year before our recording. The fill gap is present in both.
+\Q{What is a ``previously informed'' wallet?} Wallets ranked by the losses they caused makers before the cutoff, split into thirds; the worst third is ``toxic''.
+\end{asked}
+\begin{careful}
+Do not say ``speed explains everything'': on SOL two thirds of the gap remain on quiet fills. Do not say ``makers use identity''.
+\end{careful}
+
+%------------------------------------------------------------------
+\subsection{Slide 10. Result 5: can the system be made more resilient?}
+\slide{11}
+\begin{say}
+\begin{itemize}
+\item \textbf{What the makers can change}, against the planning attacker: nothing keeps the rent ($0.00$); adding noise keeps $0.02$; changing prices less often keeps $0.10$; never pricing below cost keeps $0.00$.
+\item \textbf{What the exchange can change}: hide who is trading (in bad times ordinary traders get served 71--75\% of the time instead of 23--30\%, and makers earn nothing); limit how often makers re-post (the fastest makers lose their edge; there are fewer offers).
+\item The rent only changes hands. The ordinary trader keeps about 37\% of her gains with or without the attack.
+\end{itemize}
+\end{say}
+\begin{intuition}
+\emph{Why the makers' defences fail.} A 30\% chance of quoting one tick off does not hide the pattern. Never pricing below cost (the floor) stops a race to the bottom, which is what the crude undercut rule starts, so against it the floor is the best defence ($0.39$ kept). But the planner does not race to the bottom: it profits by keeping the makers \emph{wide}, so a floor against low prices does not stop it. Holding prices for two rounds is the only defence that keeps anything: a reaction that does not move is harder to steer. But it is the worst defence against the simple undercut rule.
+
+\emph{The exchange's levers live on one-tick books.} On real BTC and ETH the markup is pinned at one tick: makers cannot compete on price. They only choose to keep an order resting or step out. The only rent left is \emph{selection}: rest when the flow is calm, step out when it is toxic. Whoever cannot select (the always-resting makers, including an ordinary person's limit order) keeps the toxic flow.
+\begin{itemize}
+\item Hiding wallets makes selection harder: makers cannot tell a bad moment in time, keep resting, and ordinary traders keep being served. The makers pay for it.
+\item Selecting means cancelling and re-placing orders. Cap the number of placements (a request allowance) and you cap selection: the toxic flow goes back to the selectors.
+\end{itemize}
+\emph{Who pays.} The best attack holds the makers wide and sits just inside them, so the ordinary trader faces the same high price as under the cartel: she keeps 36--39\% of her gains, no more than under the cartel alone (35--47\%).
+\end{intuition}
+\begin{numbers}
+Makers' defences: 20 groups, $\alpha=0.3$ and $0.5$ pooled; without attack every design earns $0.95$--$1.00$; against the undercut rule $0.32$ (original), $0.39$ (floor), $0.16$ (hold); holding raises the ordinary trader's share under attack from $0.37$ to $0.46$. Source: \file{results/defences.csv}. Hiding wallets: \file{results/queue\_hedge\_always\_never\_anon*}. Request allowance: the selector's edge goes from $+0.06$ to $-0.03\pm0.01$ and makers are locked out 34--47\% of the time, averaged over settings; in the one setting the report's table uses, $+0.094\to-0.004$ and 40--50\% (\file{results/queue\_budget.csv}). Backup slide 17.
+\end{numbers}
+\begin{asked}
+\Q{So what do you recommend?} The report proposes a tight request allowance, one or two placements per 100 rounds plus one per fill: the selector's edge disappears and the always-resting makers stop losing. Cost: incumbents earn about a quarter of what they did, and selectors are locked out of 40--50\% of the rounds they want.
+\Q{What about charging for priority in the queue?} At the exchange's best fee it collects two to four times the makers' rent, and the identity-blind makers pay.
+\end{asked}
+\begin{careful}
+``Change prices less often: 0.10'' is against the exact best response; against the watching attacker it is $0.14$.
+\end{careful}
+
+%------------------------------------------------------------------
+\subsection{Slide 11. What we found}
+\slide{12}
+\begin{say}
+\begin{itemize}
+\item \textbf{Exploitability:} a learned pricing policy on a public market can be read and solved. The attacker takes the whole rent, and more learning does not bring it back.
+\item \textbf{Information:} trader IDs are valuable in the model. On the real exchange the big makers win by speed.
+\item \textbf{Design:} no defence saves the rent. The rules decide who pays, and the ordinary trader pays for both the makers and the attacker.
+\item Limits in one breath: small table-based learners, a stylised market, one exchange; we do not claim real makers collude; not investment advice.
+\item Close with the sentence in the orange box.
+\end{itemize}
+\end{say}
+\begin{intuition}
+The whole talk is one chain: \emph{learned} $\to$ \emph{a reaction function} $\to$ \emph{identifiable from public data} $\to$ \emph{solvable} $\to$ \emph{exploitable}. The defence is not more learning; it is rules about who bears the toxic flow.
+\end{intuition}
+\begin{asked}
+\Q{What next?} Noisy and neural makers against the watching attacker; the cancellation test on our own recording period; three-maker re-learning.
+\end{asked}
+
+%==================================================================
+\section{Part II: the backup slides}
+%==================================================================
+Backup slides are for questions. Each entry says when to jump to it.
+
+%------------------------------------------------------------------
+\subsection{Slide 12. Backup: the game in full}
+\slide{13}
+\textbf{Use it when} asked ``what exactly is the model?''. It is the formal version of slide 3: half-spread $h\in\{1,\dots,24\}$ ticks; the value $V=$ mid $\pm d$ with $d$ exponential; an informed taker trades only if the best quote is inside $V$, an ordinary one if her private valuation crosses it; the trade is public at once and its outcome $L$ periods later. Who knows what: a maker sees its own last quote and the best rival's; the attacker sees all quotes and the trades, without wallets ($\mathcal F^{\mathrm{anon}}$) or with them ($\mathcal F^{\mathrm{id}}$). Payoffs: each maker its own profit; the attacker $\lambda\cdot$(own profit) $-(1-\lambda)\cdot$(makers' profit). Parameters: tick $0.5$, $\sigma_L=8$, $\mu=5$, 100 periods per episode, 50 taker wallets with persistent types, and a hidden calm/toxic regime that persists from one period to the next.
+\begin{intuition}
+The information sets are nested: the tape without wallets, the tape with wallets, and (as a benchmark) the tape plus the hidden regime. The value of identity is the difference in profit between the first two, for the same attacker on the same random draws.
+\end{intuition}
+
+%------------------------------------------------------------------
+\subsection{Slide 13. Backup: result 1 in numbers}
+\slide{14}
+\textbf{Use it when} asked for the numbers behind the bar chart. One-tick undercut $0.50$, myopic $0.94$, planning with discount $0.5$ $1.15$, optimal $1.15$. The footer is the course grounding: MDP, Bellman equation, myopic vs optimal; assumptions A1 (frozen table-based cartel), A2, A3, A4, A6; evidence: model and simulator within $0.03$ on 30 groups, 60 groups for the exact best response.
+\begin{intuition}
+A discount of $0.5$ means caring about tomorrow half as much as today, and that is already enough to take the whole rent: the attacker does not need to be far-sighted, only not greedy.
+\end{intuition}
+
+%------------------------------------------------------------------
+\subsection{Slide 14. Backup: result 2, probing budget}
+\slide{15}
+\textbf{Use it when} asked ``how much watching is enough?''. The figure plots the watching attacker's profit against the probing budget. After 200 periods it earns $1.06$--$1.15$; after 1000, the exact best response ($1.08$--$1.21$); the best budget is two to ten episodes because probing itself earns nothing.
+\begin{intuition}
+Feedback is selective: the attacker only learns the cells it visits. Random probing happens to visit enough of the ones that matter, because the plan only needs a handful of them.
+\end{intuition}
+
+%------------------------------------------------------------------
+\subsection{Slide 15. Backup: result 3, all attackers}
+\slide{16}
+\textbf{Use it when} asked about the re-learning experiment in detail. Three panels: the attacker's profit, the makers' profit relative to Nash, and the makers' markup, while the makers re-learn (until the dotted line) and after they are frozen again. Lines: an attacker that re-solves on the makers' current behaviour, the watching attacker, and a stale attacker that never re-solves.
+\begin{intuition}
+The stale attacker is the only one the makers recover against ($0.05$--$0.13$ of the rent). Any attacker that keeps up with them takes the rent again once they stop learning.
+\end{intuition}
+
+%------------------------------------------------------------------
+\subsection{Slide 16. Backup: result 4, identity in the model and on the data}
+\slide{17}
+\textbf{Use it when} asked ``how do you know it's speed and not identity?''. Left: the model (identity worth up to $+0.16\pm0.07$ through spells plus delay). Right: the four data facts in order: the fill gap out of sample; the gap gone on BTC on quiet fills; cancellations in the second \emph{before} a toxic trade; no extra cancelling after its first trade.
+\begin{intuition}
+The argument is a timing argument. Identity can only be used \emph{after} a wallet has traded. Almost all of the extra cancelling happens \emph{before} the toxic wallet's trade, and none of it after. So the makers are not reading wallets.
+\end{intuition}
+
+%------------------------------------------------------------------
+\subsection{Slide 17. Backup: result 5, designs under nominal and attacked conditions}
+\slide{18}
+\textbf{Use it when} asked for the full design comparison. Left: the makers' changes, profit alone and under the planning attacker, and the ordinary trader's share of her Nash-quote gains in each case (holding the quote raises it to $0.46$ under attack). Right: the exchange's levers on one-tick books, including the fee for queue priority (the exchange collects 2--4$\times$ the makers' rent).
+\begin{intuition}
+``Nominal'' means no attacker; ``attacked'' (contested) means the strongest attacker we have. A design that looks good only nominally is not resilient. Every design here earns about the same nominally, and none keeps the rent under attack.
+\end{intuition}
+
+%------------------------------------------------------------------
+\subsection{Slide 18. Backup: the results in one table}
+\slide{19}
+\textbf{Use it when} asked to summarise, or when time is short in Q\&A. One row per result with its key number and status (``final'' for the simulator results, ``one month of orders'' for the cancellation data, ``stylised'' for the ordinary trader).
+
+%------------------------------------------------------------------
+\subsection{Slide 19. Backup: how the course grounds each result}
+\slide{20}
+\textbf{Use it when} asked how the project connects to the course. Each row is a course idea, what it is in our model, and the result that uses it: the security game (all), Nash and monopoly benchmarks (all), model-free learning (1--3), planning with a model, the MDP and myopic vs optimal (1, 2), best response and double oracle (1, 3), belief state and Bayesian updating (4), adverse selection (4), the designer and nominal vs contested comparison (5), bandits and the trap (who pays).
+
+%------------------------------------------------------------------
+\subsection{Slide 20. Backup: what the results assume}
+\slide{21}
+\textbf{Use it when} someone challenges an assumption. A1 table-based, frozen learners; A2 one-unit, non-strategic takers; A3 value redrawn each period; A4 the attacker's trades do not change the flow; A5 bursts and a delayed outcome; A6 one exchange, a 24-tick grid (and one-tick books for result 5); A7 the data; A8 the ordinary trader's bet.
+\begin{intuition}
+A1 is the one a reviewer will push on, and the honest answer is that it is what makes the attack computable: a learner that conditions on public quotes is a reaction function. Noisier or neural learners may be harder to read; that is the first next step. Everything else (A2--A4) is there to keep the benchmarks exact.
+\end{intuition}
+
+%------------------------------------------------------------------
+\subsection{Slide 21. Backup: identity pays through spells and delayed outcomes, not repeat wallets}
+\slide{22}
+\textbf{Use it when} asked why identity is worth something in the model. Repeat wallets: worth $+0.15$ to $+0.30$ only if a wallet trades again with probability 0.9--0.99; at the real 2--5\% it is worth zero. Spells plus delay: $+0.03$ to $+0.06$ with no delay, up to $+0.16$ when the delay matches the spell length.
+\begin{intuition}
+The figure is the smoke alarm of slide 9 drawn out: the anonymous attacker's profit falls as outcomes arrive later (it sees the fire later and later), while the attacker that sees wallets does not need the outcome at all.
+\end{intuition}
+
+%------------------------------------------------------------------
+\subsection{Slide 22. Backup: makers take 1.2--2.0$\times$ less flow from previously toxic wallets}
+\slide{23}
+\textbf{Use it when} asked about the fill data. Makers and labels fixed before Nov 3, scored Nov 3 -- Dec 1; 41M trades; gap above two standard errors in 15 of 16 coin-weeks; across 159--383 makers per coin, a better earlier result predicts less toxic flow later (rank correlation $-0.50$ to $-0.71$); labels stay useful for about 10 days.
+\begin{careful}
+An earlier version said 1.9--3.6$\times$. That chose the top ten makers on a window that included the days being scored, which flatters the result. The honest out-of-sample number is 1.2--2.0$\times$; if asked why the number fell, say exactly this.
+\end{careful}
+
+%------------------------------------------------------------------
+\subsection{Slide 23. Backup: the least-informed trader pays; updating protects savings}
+\slide{24}
+\textbf{Use it when} asked ``who pays?'' or about ordinary traders. Three numbers: a customer keeps 36--39\% of her Nash-quote gains under the best attack, no more than under the cartel (35--47\%); a no-edge bettor who never updates loses her savings in 74\% of years, against 0.3--3.8\% with a Bayesian quitting rule; the myopic rule abandons a real edge in 77\% of years (the trap).
+\begin{intuition}
+The attacker that is best for itself keeps the price high, so the customer gains nothing from the attack. Only the crude attackers that push the price down help her (the greedy one leaves her 50--60\%).
+\end{intuition}
+
+%------------------------------------------------------------------
+\subsection{Slide 24. Backup: the words}
+\slide{25}
+\textbf{Use it when} someone stumbles on a term. Maker, taker, half-spread, tick, Nash and monopoly quote, cartel, rent, entrant, rent units, each in one line. The vocabulary table in Section 1 of this document is the longer version.
+
+%------------------------------------------------------------------
+\subsection{Slide 25. Backup: the entrant's MDP}
+\slide{26}
+\textbf{Use it when} asked to state the MDP precisely. State: last period's quotes $(h_1,h_2,h_e)$, $24^3$ states, valid because each learner chooses from its own last quote and the best rival's. Action: the entrant's half-spread, 1 to 24. Transitions: the cartel answers $x$ with its reaction $g(x)$; next state $(g(x),a)$; deterministic. Reward: expected profit this period, in closed form. Turn limit: 100 periods. The exact best response is backward induction on this MDP: value iteration with $k$ = periods left.
+
+%------------------------------------------------------------------
+\subsection{Slide 26. Backup: myopic vs optimal on one cartel}
+\slide{27}
+\textbf{Use it when} asked ``show me how planning beats greed''. This is the lecture's worked table, on one of our cartels. Read it row by row.
+\begin{itemize}
+\item \emph{Myopic (left).} Round 0: the cartel is at (15, 17); the entrant quotes 13 and earns $1.21$. The cartel answers (16, 13): one maker came down to meet it. The entrant quotes 12, then 8, chasing the best price; the cartel answers (18, 9), then (7, 11). Profit falls to $1.05$ and $0.86$ (in red): the greedy entrant has dragged the market down.
+\item \emph{Optimal (right).} Round 0: same cartel; the entrant quotes 12, \emph{not} 13, also earning $1.21$. Now the cartel answers (21, 23): wider. The entrant quotes 14 and earns $1.20$, giving up $0.01$ (in orange), and the cartel stays wide at (24, 14), then (14, 22). Profit stays at $1.21$.
+\end{itemize}
+\begin{intuition}
+``A cheaper route can give a costlier policy'': one tick of difference in round 0 sends the cartel into a state where its learned answer is to widen rather than to fight. The optimal entrant is choosing which state to lead the cartel into, not just which price to post.
+\end{intuition}
+
+%------------------------------------------------------------------
+\subsection{Slide 27. Backup: the savings bettor}
+\slide{28}
+\textbf{Use it when} asked about the ordinary trader's problem. A bet that is right with probability $p$ earns $(2p-1)\mu-x$ at half-spread $x$, so it only pays above the hurdle $p^*=\tfrac12+x/(2\mu)$: $0.55$ on a one-tick book, above 1 at the cartel's markups (no bet can pay). She does not know $p$; her belief after $n$ bets with $k$ right is $(n,k)$. Betting is the lecture's strait (it teaches her something); stopping is the cape (it teaches nothing).
+\begin{intuition}
+\emph{The trap.} Stopping teaches nothing, so a run of early bad luck can make a good bettor quit for good: the myopic rule abandons a real edge in 77\% of years. Patience means valuing what each bet teaches, so she keeps experimenting longer. That costs her when she has no edge ($-2.9$ to $-5.6$ against $-1.2$) and saves the edge when it is real (still betting in 47--71\% of years against 23\%). Never updating is the worst of both: ruin in 74\% of years.
+\end{intuition}
+\begin{careful}
+Stylised model, not investment advice. Say so if this slide comes up.
+\end{careful}
+
+%------------------------------------------------------------------
+\subsection{Slide 28. Backup: the queue game on one-tick books}
+\slide{29}
+\textbf{Use it when} asked about one-tick books or ``steering'' learners. Steering the incumbents (behaving one way while they learn and switching later) gained nothing ($-0.001\pm0.004$ per period). The request allowance removed the identity selector's edge ($+0.06$ to $-0.03\pm0.01$). In the queue there is no reaction function to steer, so the planning attack of results 1--2 has nothing to grab.
+
+%==================================================================
+\section{Part III: questions and where to go}
+%==================================================================
+\begin{center}\small
+\begin{longtable}{@{}p{5.2cm}p{7.4cm}r@{}}
+\toprule
+\textbf{Question} & \textbf{Short answer} & \textbf{slide} \\
+\midrule
+\endhead
+Do real makers collude? & We do not claim it; ``cartel'' means learners that hold a high markup without agreement. & 1, 20 \\
+Are real makers table-based learners? & No claim (A1). It is what makes them a reaction function; noisy and neural makers are next. & 20 \\
+What exactly is the model? & One round: simultaneous markups, one trader, lowest markup trades. & 12 \\
+Why is the attacker's problem an MDP? & Frozen makers are a fixed reaction; they are part of the transitions. & 4, 25 \\
+Show planning beating greed. & The four-round worked table. & 26 \\
+How can the take exceed 1? & One rent unit is monopoly minus Nash profit; the planner earns almost the whole monopoly profit. & 5, 13 \\
+Does the attacker need inside information? & No: about 1000 rounds of watching the public book. & 7, 14 \\
+Is this an equilibrium? & No; twelve rounds of a double oracle, two makers, one schedule. & 8, 15 \\
+Is identity useful? & In the model, through bursts plus delay; on the real book makers win by speed. & 9, 16, 21 \\
+How do you know it is speed? & Cancelling happens before the toxic trade, when no one can know who trades. & 16 \\
+Why did 1.9--3.6$\times$ become 1.2--2.0$\times$? & The old number chose the makers on a window that included the scored days. & 22 \\
+Which defence works? & None keeps the rent; holding prices keeps 0.10. & 10, 17 \\
+What do you recommend? & A tight request allowance; cost: less depth, lower maker profit. & 10, 17, 28 \\
+Who pays? & The ordinary trader, for both the cartel and its attacker. & 23, 27 \\
+How does this connect to the course? & Concept by concept. & 19 \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+%==================================================================
+\section{Part IV: checklist for the day}
+%==================================================================
+\begin{itemize}
+\item Slides: \file{paper/slides\_workshop2.pdf}. A version with our speaker notes on a second screen can be built with the command in line 3 of \file{paper/slides\_workshop2.tex}.
+\item Demo: \file{demo/index.html} open in a browser tab before we start, scenario ``Myopic entrant'' loaded with ``Exact best response'' side by side. No internet or server needed.
+\item Fallback: \file{results/demo/best\_response.gif}; more with \file{python analysis/trace\_video.py -{}-all}.
+\item Timer visible; aim for 11:50.
+\item Agree who presents which slides and who answers which kind of question (model and attack vs data and design).
+\item Know the three numbers by heart: $1.15$ (the planner's take), 1000 rounds (enough watching), 45--63\% vs 17--30\% (cancelling before toxic vs ordinary trades).
+\end{itemize}
+
+\end{document}

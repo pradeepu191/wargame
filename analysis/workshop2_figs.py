@@ -21,7 +21,7 @@ import pandas as pd
 
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e6e5e1"
 ATT_C = {"stale": "#7f8c8d", "fresh": "#0b0b0b", "public": "#e0701b", "public_w2000": "#2f6fb3", "public_w20000": "#1f9d8f"}
-ATT_L = {"stale": "exact best response to the original cartel, never re-solved", "fresh": "oracle: re-solves from the cartel's current tables",
+ATT_L = {"stale": "best response to the original cartel, never re-solved", "fresh": "oracle: re-solves from the cartel's current tables",
          "public": "public attacker, keeps every observation", "public_w2000": "public attacker, window 2000 periods",
          "public_w20000": "public attacker, window 20000 periods"}
 POL_C = {"always": "#7f8c8d", "anon": "#2f6fb3", "id": "#e0701b", "absent": "#0b0b0b"}
@@ -68,7 +68,7 @@ def relearn(results: Path):
     axes[0].set_title(f"entrant's profit, rent units ({d.run.nunique()} cartels)", loc="left", fontsize=9)
     axes[1].set_title("cartel's profit above Nash, rent units", loc="left", fontsize=9); axes[1].axhline(0, color=MUTED, lw=0.6)
     axes[2].set_title("share of the cartel's current reaction table\nthe attacker's estimate gets right", loc="left", fontsize=9)
-    axes[0].legend(frameon=False, fontsize=7, loc="lower right")
+    axes[0].legend(frameon=False, fontsize=7, loc="upper left")  # the lines start low and rise only after the dotted line
     finish(fig, axes, results / "fig_relearn_attack")
 
 
