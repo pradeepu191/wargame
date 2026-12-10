@@ -56,14 +56,20 @@ def payoff(alpha=0.3, theta=0.5, sigma_l=8.0, mu=5.0, learned=14.9):
     return hc, hm
 
 
-def attack(cartel=0.82):
+def attack(cartel=0.98):
+    # cartel: the makers' own profit with no attacker, in the same units as the bars (profit divided by monopoly minus
+    # Nash profit, NOT profit above Nash): rent index 0.83 / 0.86 / 0.78 plus the Nash profit 0.21 / 0.09 / 0.17 at
+    # alpha = 0.1 / 0.3 / 0.5, mean 0.98.  The monopoly profit in these units is 1.16, which is why a bar can pass 1.
     rows = [("copies the last price,\nminus one step", 0.50, GREY), ("knows the makers' policy,\nmaximises today", 0.94, BLUE),
             ("knows it and\nplans ahead", 1.15, ORANGE)]
     fig, ax = plt.subplots(figsize=(4.8, 2.7), constrained_layout=True)
     y = np.arange(len(rows))[::-1]
     ax.barh(y, [r[1] for r in rows], color=[r[2] for r in rows], height=0.58)
     for yi, (_, v, c) in zip(y, rows):
-        ax.text(v + 0.02, yi, f"{v:.2f}", va="center", fontweight="bold", color=INK)
+        if v > cartel:                                   # past the reference line: label outside, clear of it
+            ax.text(v + 0.02, yi, f"{v:.2f}", va="center", fontweight="bold", color=INK)
+        else:
+            ax.text(v - 0.03, yi, f"{v:.2f}", va="center", ha="right", fontweight="bold", color="white")
     ax.axvline(cartel, color=INK, lw=1.2, ls="--")
     ax.text(cartel + 0.02, 2.0, "what the makers\nearned before", ha="left", va="center", fontsize=9, color=INK)
     ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows])

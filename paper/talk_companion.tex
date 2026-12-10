@@ -221,7 +221,7 @@ The state space is $24^3=13{,}824$ for two makers (each markup from 1 to 24 tick
 \begin{itemize}
 \item Three attackers against the same trained makers. The simple one copies the best price minus one step: it takes half, $0.50$.
 \item The greedy one knows the makers' policy but maximises today: $0.94$.
-\item The planner knows it and plans ahead: $1.15$, beyond the dashed line (what the makers earned before, $0.82$). It takes the whole rent.
+\item The planner knows it and plans ahead: $1.15$, beyond the dashed line (what the makers earned before, about $0.98$ in the same units). It takes the whole rent.
 \item How: it undercuts by one step and keeps the makers' price high. It works on 60 of 60 trained groups.
 \item Knowing the policy doubles the take; planning ahead takes the rest.
 \end{itemize}
@@ -241,7 +241,7 @@ By toxicity $\alpha=0.1/0.3/0.5$: undercut $0.53/0.48/0.46$, greedy $0.91/0.94/0
 \Q{Would real makers be this predictable?} That is assumption A1 (deterministic, table-based learners). We do not claim real makers are; testing noisy and neural makers is the next step.
 \end{asked}
 \begin{careful}
-The dashed line is the makers' profit before the attack (0.82), not 1.
+The unit is the gap between monopoly and Nash profit, and profits are measured from zero, not from Nash. The Nash profit is itself $0.09$--$0.21$ in these units, so the monopoly profit is about $1.16$ and a bar can pass $1$. The dashed line is the makers' total profit before the attack, about $0.98$. Their profit \emph{above Nash} (the rent they hold) is $0.82$.
 \end{careful}
 
 %------------------------------------------------------------------
